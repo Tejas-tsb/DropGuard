@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Icon } from '../../components/Icon'
 import { DataFootnote, Panel, PanelHeading } from '../../components/States'
 import { PageIntro } from '../../components/PageIntro'
@@ -229,13 +229,17 @@ function PredictionResult({
 }
 
 export function PredictionPage({
+  onRegisterDemoAction,
   onPrediction,
   onOpenCounseling,
 }: {
+  onRegisterDemoAction: (action: (() => void) | null) => void
   onPrediction: (input: PredictionInput, result: PredictionResponse) => void
   onOpenCounseling: () => void
 }) {
   const [values, setValues] = useState<FormValues>({})
+  const valuesRef = useRef(values)
+  valuesRef.current = values
   const [result, setResult] = useState<PredictionResponse | null>(null)
   const [submittedInput, setSubmittedInput] = useState<PredictionInput | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -252,15 +256,20 @@ export function PredictionPage({
     }
   }
 
-  const generateDemo = () => {
-    const profile = generateDemoProfile(values)
+  const generateDemo = useCallback(() => {
+    const profile = generateDemoProfile(valuesRef.current)
     setValues(profile)
     setResult(null)
     setSubmittedInput(null)
     setError(null)
     setDemoStatus('generated')
     setDemoNotice('New demo student profile generated.')
-  }
+  }, [])
+
+  useEffect(() => {
+    onRegisterDemoAction(generateDemo)
+    return () => onRegisterDemoAction(null)
+  }, [generateDemo, onRegisterDemoAction])
 
   const reset = () => {
     setValues({})
@@ -300,28 +309,6 @@ export function PredictionPage({
         eyebrow="Fitted Random Forest · 32 required inputs"
         title="Review an academic-risk signal"
         description="Enter the recorded student indicators below. The API validates every field and returns the existing fitted model’s result."
-        action={(
-          <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
-            <button
-              aria-label="Generate a random sample student profile"
-              className="button-secondary"
-              onClick={generateDemo}
-              type="button"
-            >
-              <Icon name="shuffle" className="h-4 w-4 text-mint" /> Demo Entry
-            </button>
-            <p className="max-w-[280px] text-xs leading-5 text-muted sm:text-right">
-              Generate a random sample student profile for a quick demonstration.
-            </p>
-            {demoStatus && (
-              <span className="source-chip text-mint" aria-label={demoStatus === 'modified' ? 'Demo Data, edited' : 'Demo Data'}>
-                <span className="status-dot" />
-                Demo Data{demoStatus === 'modified' ? ' · Edited' : ''}
-              </span>
-            )}
-            <span className="source-chip">No G3 input · No target input</span>
-          </div>
-        )}
       />
 
       {demoNotice && (

@@ -68,22 +68,22 @@ export function OverviewPage() {
   return (
     <div className="space-y-6">
       <PageIntro
-        eyebrow="Dataset lens"
-        title="A clear view of academic performance"
-        description="Observed records and grade summaries from the supplied dataset. The risk label is an academic-risk proxy, not a dropout outcome."
+        eyebrow="Overview"
+        title="Academic overview"
+        description={`${formatNumber(overviewData.row_count, 0)} Portuguese student records · live dataset summaries.`}
         action={<span className="source-chip"><span className="status-dot" /> Live dataset · {overviewData.dataset}</span>}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Students in dataset" value={formatNumber(overviewData.row_count, 0)} detail="Rows in supplied student performance data" icon={<Icon name="users" className="h-5 w-5" />} />
-        <StatCard label="Academic-risk proxy" value={formatNumber(atRisk?.count ?? 0, 0)} detail={`${formatNumber(atRisk?.percentage ?? 0)}% of supplied records`} icon={<Icon name="shield" className="h-5 w-5" />} accent />
-        <StatCard label="Average G2" value={formatNumber(gradeData.grades.G2.mean)} detail="Second grading period · descriptive only" icon={<Icon name="trend" className="h-5 w-5" />} />
-        <StatCard label="Recorded fields" value={formatNumber(overviewData.input_feature_count, 0)} detail={`${formatNumber(overviewData.missing_cell_count, 0)} missing cells in source`} icon={<Icon name="check" className="h-5 w-5" />} />
+        <StatCard label="Students" value={formatNumber(overviewData.row_count, 0)} detail="In the supplied dataset" icon={<Icon name="users" className="h-5 w-5" />} />
+        <StatCard label="Academic-risk proxy" value={formatNumber(atRisk?.count ?? 0, 0)} detail={`${formatNumber(atRisk?.percentage ?? 0)}% of records`} icon={<Icon name="shield" className="h-5 w-5" />} accent />
+        <StatCard label="Average G2" value={formatNumber(gradeData.grades.G2.mean)} detail="Second-period grade" icon={<Icon name="trend" className="h-5 w-5" />} />
+        <StatCard label="Input fields" value={formatNumber(overviewData.input_feature_count, 0)} detail={`${formatNumber(overviewData.missing_cell_count, 0)} missing cells`} icon={<Icon name="check" className="h-5 w-5" />} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[0.85fr_1.5fr]">
         <Panel className="p-5 sm:p-6">
-          <PanelHeading eyebrow="Target distribution" title="Academic-risk proxy" description="Observed labels in the supplied dataset. Class 1 means G3 was below 10 in the source records." />
+          <PanelHeading eyebrow="Risk distribution" title="Academic-risk proxy" description="Observed final grades in the dataset." />
           {riskChart.length ? (
             <div className="grid items-center gap-4 sm:grid-cols-[1fr_1fr] xl:grid-cols-1 2xl:grid-cols-[1fr_1fr]">
               <div className="h-[220px] min-w-0">
@@ -112,11 +112,11 @@ export function OverviewPage() {
               </div>
             </div>
           ) : <p className="py-16 text-center text-sm text-muted">No risk distribution is available.</p>}
-          <DataFootnote>{overviewData.target_definition}. This is not an observed dropout label.</DataFootnote>
+          <DataFootnote>Proxy = G3 below 10. It is not a dropout label.</DataFootnote>
         </Panel>
 
         <Panel className="p-5 sm:p-6">
-          <PanelHeading eyebrow="Grade frequencies" title="How recorded grades are distributed" description="Counts for each recorded grade value across all 649 source rows." />
+          <PanelHeading eyebrow="Grade frequencies" title="Grades across periods" description="Counts by grade in G1, G2 and G3." />
           {gradeFrequency.length ? (
             <div className="h-[260px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -133,22 +133,21 @@ export function OverviewPage() {
               </ResponsiveContainer>
             </div>
           ) : <p className="py-16 text-center text-sm text-muted">No grade frequencies are available.</p>}
-          <DataFootnote>G3 appears only in these descriptive dataset summaries. It is excluded from prediction inputs.</DataFootnote>
         </Panel>
       </div>
 
       <Panel className="p-5 sm:p-6">
-        <PanelHeading eyebrow="Academic snapshot" title="Grade averages and study-time groups" description="Summary statistics from the API, shown without causal interpretation." />
+        <PanelHeading eyebrow="At a glance" title="Grade and study-time averages" />
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {(['G1', 'G2', 'G3'] as const).map((grade, index) => (
             <div className="rounded-lg border border-line bg-panel/55 p-4" key={grade}>
-              <p className="text-xs text-muted">{['First period average', 'Second period average', 'Final grade average'][index]}</p>
+              <p className="text-xs text-muted">{['G1 average', 'G2 average', 'G3 average'][index]}</p>
               <p className="mt-2 text-2xl font-semibold text-white">{formatNumber(gradeData.grades[grade].mean, 2)}</p>
               <p className="mt-1 text-xs text-muted">Median {formatNumber(gradeData.grades[grade].median, 0)} · range {gradeData.grades[grade].minimum}–{gradeData.grades[grade].maximum}</p>
             </div>
           ))}
           <div className="rounded-lg border border-line bg-panel/55 p-4">
-            <p className="text-xs text-muted">Most represented study-time value</p>
+            <p className="text-xs text-muted">Most common study-time level</p>
             <p className="mt-2 text-2xl font-semibold text-white">{humanize(maxStudyTimeGroup.value)}</p>
             <p className="mt-1 text-xs text-muted">{formatNumber(maxStudyTimeGroup.student_count, 0)} records · source scale 1–4</p>
           </div>

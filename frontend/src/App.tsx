@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useState, type ErrorInfo, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useState, type ErrorInfo, type ReactNode } from 'react'
 import { Icon } from './components/Icon'
 import { Sidebar } from './components/Sidebar'
 import { useApiQuery } from './hooks/useApiQuery'
@@ -55,8 +55,13 @@ export default function App() {
     document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
   )
   const [lastPrediction, setLastPrediction] = useState<PredictionSession | null>(null)
+  const [predictionDemoAction, setPredictionDemoAction] = useState<(() => void) | null>(null)
   const { data: health, error: healthError, loading: healthLoading, reload: retryHealth } = useApiQuery(api.health)
   const page = navigationItems.find((item) => item.id === activePage) ?? navigationItems[0]
+
+  const registerPredictionDemoAction = useCallback((action: (() => void) | null) => {
+    setPredictionDemoAction(() => action)
+  }, [])
 
   const navigate = (nextPage: PageId) => {
     setActivePage(nextPage)
@@ -96,7 +101,7 @@ export default function App() {
 
       <div className="min-h-screen min-w-0 flex-1">
         <header className="sticky top-0 z-20 border-b border-line/80 bg-ink/95 backdrop-blur-sm">
-          <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-7 xl:px-10">
+          <div className="mx-auto flex min-h-[76px] max-w-[1600px] flex-wrap items-center justify-between gap-4 px-4 py-2 sm:flex-nowrap sm:px-7 sm:py-0 xl:px-10">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 aria-label="Open navigation"
@@ -117,7 +122,18 @@ export default function App() {
                 </h1>
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-3">
+            <div className={`flex shrink-0 items-center gap-2 sm:gap-3 ${activePage === 'prediction' ? 'max-[420px]:w-full max-[420px]:justify-end' : ''}`}>
+              {activePage === 'prediction' && predictionDemoAction && (
+                <button
+                  aria-label="Try Demo"
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-mint/30 bg-mint px-2.5 text-xs font-semibold text-ink transition-colors hover:bg-[#b1efd5] sm:gap-2 sm:px-3 sm:text-sm"
+                  onClick={() => predictionDemoAction()}
+                  type="button"
+                >
+                  <Icon name="shuffle" className="h-4 w-4" />
+                  <span>Try Demo</span>
+                </button>
+              )}
               <div className="hidden text-right sm:block">
                 <p className="text-[10px] font-medium uppercase tracking-[0.13em] text-muted">API status</p>
                 <p className="mt-0.5 text-xs text-slate-200">
@@ -154,13 +170,14 @@ export default function App() {
               {activePage === 'overview' && <OverviewPage />}
               {activePage === 'prediction' && (
                 <PredictionPage
+                  onRegisterDemoAction={registerPredictionDemoAction}
                   onPrediction={(input, result) => setLastPrediction({ input, result })}
                   onOpenCounseling={() => navigate('counseling')}
                 />
               )}
               {activePage === 'analytics' && <StudentAnalyticsPage />}
               {activePage === 'performance' && <ModelPerformancePage />}
-              {activePage === 'explainability' && <ExplainabilityPage />}
+              {activePage === 'explainability' && <ExplainabilityPage onOpenPrediction={() => navigate('prediction')} />}
               {activePage === 'counseling' && <CounselingPage session={lastPrediction} onOpenPrediction={() => navigate('prediction')} />}
             </Suspense>
           </PageErrorBoundary>

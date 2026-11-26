@@ -136,24 +136,29 @@ export function ModelPerformancePage() {
   return (
     <div className="space-y-6">
       <PageIntro
-        eyebrow="Held-out evaluation · 130 records"
-        title="Compare model performance"
-        description="Metrics, confusion matrices and ROC curves are connected to the exported evaluation artifacts. Random Forest is the fitted model used by DropGuard predictions."
-        action={<span className="source-chip"><span className="h-2 w-2 rounded-full bg-mint" /> Selected model · Random Forest</span>}
+        eyebrow="Model performance · 130 records"
+        title="Compare five models"
+        description="Random Forest is used for student predictions."
+        action={<span className="source-chip"><span className="status-dot" /> Prediction model · Random Forest</span>}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Random Forest accuracy" value={percent(metrics.data!.test.accuracy)} detail="Held-out test result" icon={<Icon name="check" className="h-5 w-5" />} accent />
-        <StatCard label="Precision · class 1" value={percent(metrics.data!.test.precision)} detail="Random Forest · academic-risk proxy" icon={<Icon name="trend" className="h-5 w-5" />} />
-        <StatCard label="Recall · class 1" value={percent(metrics.data!.test.recall)} detail="Random Forest · academic-risk proxy" icon={<Icon name="trend" className="h-5 w-5" />} />
-        <StatCard label="ROC-AUC" value={percent(metrics.data!.test.roc_auc)} detail="Random Forest · probability ranking" icon={<Icon name="analytics" className="h-5 w-5" />} />
+        <StatCard label="Accuracy" value={percent(metrics.data!.test.accuracy)} detail="Random Forest · all records" icon={<Icon name="check" className="h-5 w-5" />} accent />
+        <StatCard label="Precision" value={percent(metrics.data!.test.precision)} detail="Risk predictions that matched" icon={<Icon name="trend" className="h-5 w-5" />} />
+        <StatCard label="Recall" value={percent(metrics.data!.test.recall)} detail="Risk cases identified" icon={<Icon name="trend" className="h-5 w-5" />} />
+        <StatCard label="ROC-AUC" value={percent(metrics.data!.test.roc_auc)} detail="How well scores separate groups" icon={<Icon name="analytics" className="h-5 w-5" />} />
       </div>
+
+      <details className="learn-more rounded-xl border border-line bg-surface/70 px-4 py-3">
+        <summary>What do the scores mean?</summary>
+        <p className="mt-2 text-xs leading-5 text-muted">Accuracy is the share correct. Precision measures how often a risk prediction was right; recall measures how many risk cases were found. F1 balances precision and recall. ROC-AUC measures how well scores separate the two groups.</p>
+      </details>
 
       <Panel className="p-5 sm:p-6">
         <PanelHeading
           eyebrow="Five-model comparison"
           title={`${selectedMetricLabel} on the held-out test set`}
-          description="Select a metric to compare the original exported results for all five trained classifiers."
+          description="Select a score to compare all five models."
           action={(
             <div aria-label="Select metric" className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-line bg-ink/60 p-1" role="group">
               {metricOptions.map((option) => (
@@ -183,11 +188,11 @@ export function ModelPerformancePage() {
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <DataFootnote>Random Forest is highlighted because it is the model loaded by the prediction endpoint. Values come from the supplied test comparison CSV and are cross-checked against the held-out predictions.</DataFootnote>
+        <DataFootnote>Random Forest is highlighted; it powers student predictions.</DataFootnote>
       </Panel>
 
       <Panel className="p-5 sm:p-6">
-        <PanelHeading eyebrow="Model results" title="Exported test and cross-validation scores" description="All displayed figures are read from the existing evaluation results." />
+        <PanelHeading eyebrow="All scores" title="Test and cross-validation results" />
         <div className="overflow-x-auto">
           <table className="data-table min-w-[760px]">
             <thead><tr><th>Model</th><th>Test accuracy</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>ROC-AUC</th><th>Cross-val AUC</th></tr></thead>
@@ -213,7 +218,7 @@ export function ModelPerformancePage() {
           <PanelHeading
             eyebrow="Predicted classes"
             title="Confusion matrix"
-            description="Matrices use each classifier’s exported prediction column, not its probabilities."
+            description="Correct and incorrect predictions for the selected model."
             action={<ModelSelect models={modelNames} onChange={setSelectedModel} value={selectedModel} />}
           />
           {confusionModels.length === 0 ? (
@@ -226,7 +231,7 @@ export function ModelPerformancePage() {
           <PanelHeading
             eyebrow="Probability ranking"
             title="ROC curve"
-            description={selectedRoc ? `ROC-AUC ${percent(selectedRoc.auc)} for ${selectedRoc.model}.` : 'Curve coordinates use the model’s class-1 probability column.'}
+            description={selectedRoc ? `${selectedRoc.model} · ROC-AUC ${percent(selectedRoc.auc)}` : 'Compare model scores across thresholds.'}
             action={<ModelSelect models={modelNames} onChange={setSelectedModel} value={selectedModel} />}
           />
           {rocModels.length === 0 ? (
@@ -254,8 +259,11 @@ export function ModelPerformancePage() {
         </Panel>
       </div>
 
-      <Panel className="p-5 sm:p-6">
-        <PanelHeading eyebrow="Selected evaluation" title={selectedComparison?.model ?? 'Model'} description="Detailed class-level evaluation for the selected classifier." action={<ModelSelect models={modelNames} onChange={setSelectedModel} value={selectedModel} />} />
+      <details className="learn-more rounded-xl border border-line bg-surface/70 p-4 sm:p-5">
+        <summary>Class-level scores · {selectedComparison?.model ?? 'Model'}</summary>
+        <div className="mt-4 flex justify-end">
+          <ModelSelect models={modelNames} onChange={setSelectedModel} value={selectedModel} />
+        </div>
         {selectedComparison ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             {selectedComparison.held_out_predictions.per_class_metrics.map((item) => (
@@ -267,8 +275,8 @@ export function ModelPerformancePage() {
               </div>
             ))}
           </div>
-        ) : <EmptyState title="No model results" detail="The comparison response did not include any models." />}
-      </Panel>
+        ) : <EmptyState title="No model results" detail="No class-level scores are available." />}
+      </details>
     </div>
   )
 }

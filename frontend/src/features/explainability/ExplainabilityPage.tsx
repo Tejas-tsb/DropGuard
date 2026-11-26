@@ -9,9 +9,9 @@ import {
 } from 'recharts'
 import { Icon } from '../../components/Icon'
 import { PageIntro } from '../../components/PageIntro'
-import { DataFootnote, EmptyState, ErrorState, LoadingState, Panel, PanelHeading } from '../../components/States'
+import { EmptyState, ErrorState, LoadingState, Panel, PanelHeading } from '../../components/States'
 import { useApiQuery } from '../../hooks/useApiQuery'
-import { formatNumber, humanize, percent } from '../../lib/format'
+import { humanize, percent } from '../../lib/format'
 import { api } from '../../services/api'
 
 const descriptions: Record<string, string> = {
@@ -49,7 +49,7 @@ const descriptions: Record<string, string> = {
   G2: 'Second-period grade used at prediction time.',
 }
 
-export function ExplainabilityPage() {
+export function ExplainabilityPage({ onOpenPrediction }: { onOpenPrediction: () => void }) {
   const query = useApiQuery(api.featureImportance)
   if (query.error) return <ErrorState message={query.error} onRetry={query.reload} />
   if (query.loading || !query.data) return <LoadingState label="Loading fitted-model feature importance…" />
@@ -61,10 +61,10 @@ export function ExplainabilityPage() {
   return (
     <div className="space-y-6">
       <PageIntro
-        eyebrow="Fitted Random Forest"
-        title="What the model used most"
-        description="The chart aggregates transformed pipeline features back to the original 32 inputs where possible."
-        action={<span className="source-chip"><Icon name="analytics" className="h-3.5 w-3.5" /> Impurity-based importance</span>}
+        eyebrow="Explainability"
+        title="What matters most to the model"
+        description="Global feature rankings for the academic-risk model."
+        action={<button className="button-secondary" onClick={onOpenPrediction} type="button">Explain one student <Icon name="arrow" className="h-4 w-4" /></button>}
       />
 
       {highest && (
@@ -73,9 +73,9 @@ export function ExplainabilityPage() {
             <div className="flex items-start gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-lg bg-mint/10 text-mint"><Icon name="spark" className="h-5 w-5" /></span>
               <div>
-                <p className="eyebrow">Highest aggregated input importance</p>
+                <p className="eyebrow">Top feature</p>
                 <h2 className="mt-1 text-lg font-semibold text-white">{humanize(highest.feature)}</h2>
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{descriptions[highest.feature] ?? 'Input feature supplied to the fitted model.'}</p>
+                <p className="mt-1 max-w-2xl text-sm leading-5 text-muted">{descriptions[highest.feature] ?? 'A student input used by the model.'}</p>
               </div>
             </div>
             <p className="text-2xl font-semibold tabular-nums text-mint">{percent(highest.importance, 2)}</p>
@@ -85,9 +85,9 @@ export function ExplainabilityPage() {
 
       <div className="grid gap-4 xl:grid-cols-[1.35fr_0.9fr]">
         <Panel className="p-5 sm:p-6">
-          <PanelHeading eyebrow="Ranked importance" title="Top input features" description="Values come directly from the model’s feature_importances_ after transformed features are mapped to original inputs." />
+          <PanelHeading eyebrow="Global ranking" title="Top features" description="Higher bars mean greater influence on the fitted model." />
           {topFeatures.length ? (
-            <div className="h-[480px] min-w-0">
+            <div className="h-[350px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={topFeatures} layout="vertical" margin={{ top: 4, right: 28, left: 14, bottom: 4 }}>
                   <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" horizontal={false} />
@@ -102,9 +102,9 @@ export function ExplainabilityPage() {
         </Panel>
 
         <Panel className="p-5 sm:p-6">
-          <PanelHeading eyebrow="Indicator guide" title="Top feature descriptions" description="Plain-language labels for the leading model inputs." />
+          <PanelHeading eyebrow="In plain language" title="Leading features" />
           <div className="space-y-1">
-            {topFeatures.slice(0, 8).map((item, index) => (
+            {topFeatures.slice(0, 5).map((item, index) => (
               <div className="flex gap-3 border-b border-line/70 py-3 last:border-b-0" key={item.feature}>
                 <span className="mt-0.5 w-6 shrink-0 text-xs tabular-nums text-muted">{String(index + 1).padStart(2, '0')}</span>
                 <div className="min-w-0 flex-1">
@@ -117,20 +117,26 @@ export function ExplainabilityPage() {
               </div>
             ))}
           </div>
-          <DataFootnote>{formatNumber(data.input_feature_importance.length, 0)} original inputs are returned by the backend. Transformed one-hot columns are available separately in the API response.</DataFootnote>
+          {topFeatures.length > 5 && (
+            <details className="learn-more mt-3 border-t border-line pt-3">
+              <summary>More feature descriptions</summary>
+              <div className="mt-2 space-y-3">
+                {topFeatures.slice(5).map((item) => (
+                  <div className="flex items-baseline justify-between gap-3 text-xs" key={item.feature}>
+                    <span className="text-slate-200">{humanize(item.feature)} <span className="text-muted">· {descriptions[item.feature] ?? 'Student input used by the model.'}</span></span>
+                    <span className="shrink-0 tabular-nums text-mint">{percent(item.importance, 2)}</span>
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
         </Panel>
       </div>
 
-      <Panel className="border-mint/15 bg-mint/[0.025] p-5 sm:p-6">
-        <div className="flex items-start gap-3">
-          <Icon name="info" className="mt-0.5 h-5 w-5 shrink-0 text-mint" />
-          <div>
-            <h2 className="text-sm font-semibold text-white">Association, not causation</h2>
-            <p className="mt-2 max-w-4xl text-sm leading-6 text-muted">{data.interpretation} Importance scores describe how this fitted Random Forest used the supplied inputs. They do not establish why a student received a particular result, and they do not show that changing an input would change an outcome.</p>
-            <p className="mt-3 text-xs leading-5 text-muted">The target is an academic-risk proxy defined as G3 below 10. It is not actual dropout prediction.</p>
-          </div>
-        </div>
-      </Panel>
+      <details className="learn-more rounded-xl border border-line bg-surface/70 p-4">
+        <summary>How to read these rankings</summary>
+        <p className="mt-2 text-xs leading-5 text-muted">{data.interpretation} These global rankings describe how the model uses inputs; they do not explain an individual result or show cause. The target is an academic-risk proxy, not actual dropout.</p>
+      </details>
     </div>
   )
 }

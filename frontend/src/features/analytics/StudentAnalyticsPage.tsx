@@ -77,21 +77,21 @@ export function StudentAnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageIntro
-        eyebrow="Observed dataset summaries"
-        title="Explore student patterns"
-        description="Compare observed distributions and unadjusted group rates. These summaries describe the supplied dataset and do not establish causes."
+        eyebrow="Student analytics"
+        title="Student patterns"
+        description="Observed grades and risk groups from the supplied dataset."
         action={<span className="source-chip"><Icon name="users" className="h-3.5 w-3.5" /> {formatNumber(overviewData.row_count, 0)} records</span>}
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Academic-risk proxy" value={`${formatNumber(riskPercentage)}%`} detail={`${formatNumber(riskCount, 0)} of ${formatNumber(overviewData.row_count, 0)} supplied records`} icon={<Icon name="shield" className="h-5 w-5" />} accent />
-        <StatCard label="Mean G1" value={formatNumber(gradeData.grades.G1.mean)} detail="First grading-period mark" icon={<Icon name="trend" className="h-5 w-5" />} />
-        <StatCard label="Mean G2" value={formatNumber(gradeData.grades.G2.mean)} detail="Second grading-period mark" icon={<Icon name="trend" className="h-5 w-5" />} />
+        <StatCard label="Academic-risk proxy" value={`${formatNumber(riskPercentage)}%`} detail={`${formatNumber(riskCount, 0)} of ${formatNumber(overviewData.row_count, 0)} records`} icon={<Icon name="shield" className="h-5 w-5" />} accent />
+        <StatCard label="G1 average" value={formatNumber(gradeData.grades.G1.mean)} detail="First-period grade" icon={<Icon name="trend" className="h-5 w-5" />} />
+        <StatCard label="G2 average" value={formatNumber(gradeData.grades.G2.mean)} detail="Second-period grade" icon={<Icon name="trend" className="h-5 w-5" />} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Panel className="p-5 sm:p-6">
-          <PanelHeading eyebrow="Grade frequencies" title="Recorded marks across grading periods" description="Counts by grade value, calculated from the source dataset." />
+          <PanelHeading eyebrow="Grade frequencies" title="Grade counts by period" description="G1, G2 and G3 in the source data." />
           {gradeFrequency.length ? (
             <div className="h-[290px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -112,7 +112,7 @@ export function StudentAnalyticsPage() {
         </Panel>
 
         <Panel className="p-5 sm:p-6">
-          <PanelHeading eyebrow="Group comparison" title="Average grades by observed label" description="Means grouped by the dataset’s academic-risk proxy label." />
+          <PanelHeading eyebrow="Group comparison" title="Average grades by risk group" description="Observed averages for each label." />
           {gradeByRisk.length ? (
             <div className="h-[290px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -129,18 +129,18 @@ export function StudentAnalyticsPage() {
               </ResponsiveContainer>
             </div>
           ) : <p className="py-16 text-center text-sm text-muted">Grade group summary is unavailable.</p>}
-          <DataFootnote>Descriptive grouping is not a causal or individual-level explanation.</DataFootnote>
+          <DataFootnote>Group averages describe patterns; they do not show causes.</DataFootnote>
         </Panel>
       </div>
 
       <Panel className="p-5 sm:p-6">
         <PanelHeading
-          eyebrow="Group rate explorer"
-          title="Observed academic-risk rates by factor"
-          description="Choose a dimension present in the supplied factors response. Bars show each group’s observed label rate; counts are shown below."
+          eyebrow="Group rates"
+          title="Academic-risk proxy by group"
+          description="Choose a dimension to compare observed rates."
           action={(
-            <label className="min-w-[190px]">
-              <span className="sr-only">Group students by</span>
+            <label className="flex min-w-[210px] items-center gap-2 text-xs text-muted">
+              <span>Group by</span>
               <select className="field-control" onChange={(event) => setSelectedFactor(event.currentTarget.value as SupportedFactor)} value={selectedFactor}>
                 {factorOptions.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
               </select>
@@ -158,8 +158,8 @@ export function StudentAnalyticsPage() {
                   <Tooltip
                     contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }}
                     formatter={(value, _name, item) => [
-                      `${percent(Number(value))} · ${formatNumber(Number(item.payload.student_count), 0)} records`,
-                      'Observed rate',
+                      `${percent(Number(value))} · n=${formatNumber(Number(item.payload.student_count), 0)}`,
+                      'Students',
                     ]}
                     labelFormatter={(value) => `${factorOptions.find((option) => option.key === selectedFactor)?.label}: ${humanize(value as string | number | null)}`}
                   />
@@ -179,7 +179,7 @@ export function StudentAnalyticsPage() {
             </div>
           </>
         ) : <p className="py-16 text-center text-sm text-muted">No groups are available for this dimension.</p>}
-        <DataFootnote>{factorsData.interpretation} A group rate is not an individual student prediction.</DataFootnote>
+        <DataFootnote>Group rates are not individual predictions or causes.</DataFootnote>
       </Panel>
     </div>
   )

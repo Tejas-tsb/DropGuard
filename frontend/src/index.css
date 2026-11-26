@@ -69,7 +69,8 @@ select {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-a:focus-visible {
+a:focus-visible,
+summary:focus-visible {
   outline: 2px solid rgb(var(--color-mint));
   outline-offset: 2px;
 }
@@ -107,6 +108,23 @@ a:focus-visible {
 
   .button-secondary {
     @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line bg-panel/60 px-3.5 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-slate-500 hover:bg-panel;
+  }
+
+  .learn-more summary {
+    @apply flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-mint;
+  }
+
+  .learn-more summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .learn-more summary::after {
+    content: '+';
+    @apply text-base font-normal text-muted;
+  }
+
+  .learn-more[open] summary::after {
+    content: '−';
   }
 
   .field-label {
