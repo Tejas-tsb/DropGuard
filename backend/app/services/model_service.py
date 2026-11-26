@@ -13,6 +13,8 @@ import joblib
 import pandas as pd
 
 from app.core.config import DATASET_PATH, METADATA_PATH, MODEL_PATH
+from app.schemas.prediction import PredictionExplanation
+from app.services.explanation_service import prediction_explanation_service
 
 logger = logging.getLogger(__name__)
 FORBIDDEN_FEATURES = {"G3", "academic_risk"}
@@ -146,6 +148,18 @@ class ModelService:
         # wins an exact tie because it is first in classes_. This is not a tuned
         # intervention or counseling threshold.
         return predicted_class, risk_probability, 0.5
+
+    def explain(self, values: dict[str, Any]) -> PredictionExplanation:
+        """Explain the submitted student's positive-class probability with SHAP."""
+        self.load()
+        assert self._pipeline is not None
+        assert self._feature_names is not None
+        return prediction_explanation_service.explain(
+            pipeline=self._pipeline,
+            feature_names=self._feature_names,
+            dataset_path=self.dataset_path,
+            values=values,
+        )
 
     def feature_importance(self) -> dict[str, Any]:
         """Return native RF importances and aggregate transformed columns by input."""

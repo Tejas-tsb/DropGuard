@@ -1,0 +1,6 @@
+[tool.vercel]
+entrypoint = "index.py"
+
+[tool.vercel.fastapi.static]
+# Serve Vite assets from Vercel's CDN without duplicating them in the Python bundle.
+exclude = true

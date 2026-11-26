@@ -28,7 +28,7 @@ const metricOptions = [
 ] as const
 
 type MetricKey = (typeof metricOptions)[number]['key']
-const randomForestColor = '#9CE6C8'
+const randomForestColor = 'var(--color-chart-accent)'
 
 function ModelSelect({
   value,
@@ -173,10 +173,10 @@ export function ModelPerformancePage() {
         <div className="h-[310px] min-w-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={metricData} margin={{ top: 12, right: 8, left: -10, bottom: 4 }}>
-              <CartesianGrid stroke="#263E43" strokeDasharray="3 5" vertical={false} />
-              <XAxis dataKey="model" interval={0} tick={{ fill: '#A9BEC0', fontSize: 11 }} tickLine={false} axisLine={false} />
-              <YAxis domain={[0, 1]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: '#8FA7AA', fontSize: 11 }} tickLine={false} axisLine={false} />
-              <Tooltip formatter={(value) => [percent(Number(value)), selectedMetricLabel]} contentStyle={{ background: '#132B30', border: '1px solid #294247', borderRadius: 10 }} />
+              <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" vertical={false} />
+              <XAxis dataKey="model" interval={0} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+              <YAxis domain={[0, 1]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+              <Tooltip formatter={(value) => [percent(Number(value)), selectedMetricLabel]} contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }} />
               <Bar dataKey={`test.${metric}`} name={selectedMetricLabel} radius={[5, 5, 0, 0]} maxBarSize={58}>
                 {metricData.map((item) => <Cell key={item.model} fill={item.model === 'Random Forest' ? randomForestColor : '#547177'} />)}
               </Bar>
@@ -236,15 +236,15 @@ export function ModelPerformancePage() {
               <div className="h-[300px] min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={buildRocPoints(selectedRoc)} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-                    <CartesianGrid stroke="#263E43" strokeDasharray="3 5" />
-                    <XAxis dataKey="fpr" type="number" domain={[0, 1]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: '#8FA7AA', fontSize: 11 }} tickLine={false} axisLine={false} />
-                    <YAxis dataKey="tpr" type="number" domain={[0, 1]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: '#8FA7AA', fontSize: 11 }} tickLine={false} axisLine={false} />
+                    <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" />
+                    <XAxis dataKey="fpr" type="number" domain={[0, 1]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                    <YAxis dataKey="tpr" type="number" domain={[0, 1]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
                     <Tooltip
-                      contentStyle={{ background: '#132B30', border: '1px solid #294247', borderRadius: 10 }}
+                      contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }}
                       formatter={(value, name) => [percent(Number(value)), name === 'tpr' ? 'True positive rate' : 'False positive rate']}
                       labelFormatter={(_label, payload) => payload?.[0]?.payload ? `Threshold ${payload[0].payload.threshold ?? '∞'}` : ''}
                     />
-                    <Line dataKey="tpr" name="True positive rate" stroke="#79D9B2" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} type="linear" />
+                    <Line dataKey="tpr" name="True positive rate" stroke="var(--color-chart-accent)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} type="linear" />
                   </LineChart>
                 </ResponsiveContainer>
               </div>

@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import analytics, health, model, predictions
-from app.core.config import CORS_ORIGINS
+from app.core.config import APP_ENV, CORS_ORIGINS
 from app.services.dataset_service import dataset_service
 from app.services.model_service import model_service
 
@@ -30,13 +30,17 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=CORS_ORIGINS,
-    allow_credentials=False,
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
-)
+# The deployed frontend and API share a domain. Avoid app-level middleware in
+# production so Vercel can promote app.frontend() files to its static CDN.
+# CORS remains enabled locally for the separate Vite/FastAPI dev servers.
+if APP_ENV != "production":
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=CORS_ORIGINS,
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
 
 app.include_router(health.router, prefix="/api")
 app.include_router(model.router, prefix="/api")

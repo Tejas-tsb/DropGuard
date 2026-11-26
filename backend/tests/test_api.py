@@ -68,6 +68,72 @@ def test_prediction_uses_supplied_row_and_returns_valid_probability(
     expected_class, expected_probability, _ = model_service.predict(sample_input)
     assert body["predicted_class"] == expected_class
     assert body["academic_risk_probability"] == pytest.approx(expected_probability)
+    assert "explanation" in body
+    assert body["explanation"]["available"] in (True, False)
+    if not body["explanation"]["available"]:
+        assert body["explanation"]["summary"] is None
+        assert body["explanation"]["factors"] == []
+
+
+def test_prediction_explanation_failure_is_explicit_and_keeps_prediction(
+    client, sample_input, monkeypatch
+):
+    from app.services.model_service import model_service
+
+    def fail_explanation(_values):
+        raise RuntimeError("explanation unavailable for test")
+
+    monkeypatch.setattr(model_service, "explain", fail_explanation)
+    response = client.post("/api/predict", json=sample_input)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["predicted_class"] in (0, 1)
+    assert 0.0 <= body["academic_risk_probability"] <= 1.0
+    assert body["explanation"]["available"] is False
+    assert body["explanation"]["summary"] is None
+    assert body["explanation"]["factors"] == []
+
+
+def test_real_shap_explanations_reconstruct_class_one_probability(
+    client, dataset, metadata
+):
+    pytest.importorskip("shap", reason="Install backend requirements to run SHAP integration checks")
+    from app.services.model_service import model_service
+
+    summaries = set()
+    for row_index in (0, 17, 83):
+        row = dataset.iloc[row_index]
+        student = {
+            name: row[name].item() if hasattr(row[name], "item") else row[name]
+            for name in metadata["input_features"]
+        }
+        body = client.post("/api/predict", json=student).json()
+        explanation = body["explanation"]
+        assert explanation["available"] is True
+        assert abs(
+            explanation["reconstructed_probability"]
+            - body["academic_risk_probability"]
+        ) <= 1e-4
+        assert explanation["reconstruction_error"] <= 1e-4
+        assert 2 <= len(explanation["factors"]) <= 3
+        summaries.add(explanation["summary"])
+        assert all(item["feature"] in metadata["input_features"] for item in explanation["factors"])
+        assert not {"G3", "academic_risk"}.intersection(
+            item["feature"] for item in explanation["factors"]
+        )
+        assert {item["direction"] for item in explanation["factors"]} <= {
+            "increases", "reduces", "neutral"
+        }
+        assert all(
+            (item["contribution"] > 0 and item["direction"] == "increases")
+            or (item["contribution"] < 0 and item["direction"] == "reduces")
+            or (item["contribution"] == 0 and item["direction"] == "neutral")
+            for item in explanation["factors"]
+        )
+        prediction, probability, _ = model_service.predict(student)
+        assert body["predicted_class"] == prediction
+        assert body["academic_risk_probability"] == pytest.approx(probability)
+    assert len(summaries) > 1
 
 
 def test_prediction_schema_matches_metadata_exactly(metadata):

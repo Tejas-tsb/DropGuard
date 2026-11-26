@@ -1,0 +1,2 @@
+# Vercel installs the Python function dependencies from the existing backend manifest.
+-r backend/requirements.txt

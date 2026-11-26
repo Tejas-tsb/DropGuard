@@ -4,13 +4,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#09171a',
-        sidebar: '#0b1b1f',
-        surface: '#102329',
-        panel: '#142b30',
-        line: '#294247',
-        mint: '#9ce6c8',
-        muted: '#9bb1b4',
+        ink: 'rgb(var(--color-ink) / <alpha-value>)',
+        sidebar: 'rgb(var(--color-sidebar) / <alpha-value>)',
+        surface: 'rgb(var(--color-surface) / <alpha-value>)',
+        panel: 'rgb(var(--color-panel) / <alpha-value>)',
+        line: 'rgb(var(--color-line) / <alpha-value>)',
+        mint: 'rgb(var(--color-mint) / <alpha-value>)',
+        muted: 'rgb(var(--color-muted) / <alpha-value>)',
       },
     },
   },

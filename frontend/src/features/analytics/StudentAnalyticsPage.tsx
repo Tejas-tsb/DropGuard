@@ -96,14 +96,14 @@ export function StudentAnalyticsPage() {
             <div className="h-[290px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={gradeFrequency} margin={{ top: 8, right: 10, left: -16, bottom: 2 }}>
-                  <CartesianGrid stroke="#263E43" strokeDasharray="3 5" vertical={false} />
-                  <XAxis dataKey="grade" tick={{ fill: '#8FA7AA', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <YAxis tick={{ fill: '#8FA7AA', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <Tooltip contentStyle={{ background: '#132B30', border: '1px solid #294247', borderRadius: 10 }} labelStyle={{ color: '#E8F1EF' }} />
-                  <Legend wrapperStyle={{ color: '#A9BEC0', fontSize: 12 }} />
-                  <Line dataKey="G1" name="G1" stroke="#94A3B8" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-                  <Line dataKey="G2" name="G2" stroke="#5FC5A0" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
-                  <Line dataKey="G3" name="G3 · descriptive only" stroke="#D5B879" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                  <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" vertical={false} />
+                  <XAxis dataKey="grade" tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <Tooltip contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }} labelStyle={{ color: 'var(--color-primary)' }} />
+                  <Legend wrapperStyle={{ color: 'var(--color-chart-tick)', fontSize: 12 }} />
+                  <Line dataKey="G1" name="G1" stroke="var(--color-chart-neutral)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                  <Line dataKey="G2" name="G2" stroke="var(--color-chart-accent)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
+                  <Line dataKey="G3" name="G3 · descriptive only" stroke="var(--color-chart-warm)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -117,14 +117,14 @@ export function StudentAnalyticsPage() {
             <div className="h-[290px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={gradeByRisk} margin={{ top: 8, right: 8, left: -12, bottom: 2 }}>
-                  <CartesianGrid stroke="#263E43" strokeDasharray="3 5" vertical={false} />
-                  <XAxis dataKey="group" tick={{ fill: '#A8BABC', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <YAxis domain={[0, 20]} tick={{ fill: '#8FA7AA', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <Tooltip contentStyle={{ background: '#132B30', border: '1px solid #294247', borderRadius: 10 }} />
-                  <Legend wrapperStyle={{ color: '#A9BEC0', fontSize: 12 }} />
-                  <Bar dataKey="G1" fill="#94A3B8" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="G2" fill="#5FC5A0" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="G3" fill="#D5B879" radius={[3, 3, 0, 0]} />
+                  <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" vertical={false} />
+                  <XAxis dataKey="group" tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <YAxis domain={[0, 20]} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <Tooltip contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }} />
+                  <Legend wrapperStyle={{ color: 'var(--color-chart-tick)', fontSize: 12 }} />
+                  <Bar dataKey="G1" fill="var(--color-chart-neutral)" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="G2" fill="var(--color-chart-accent)" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="G3" fill="var(--color-chart-warm)" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -152,18 +152,18 @@ export function StudentAnalyticsPage() {
             <div className="h-[320px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartGroups} margin={{ top: 8, right: 10, left: -10, bottom: 10 }}>
-                  <CartesianGrid stroke="#263E43" strokeDasharray="3 5" vertical={false} />
-                  <XAxis dataKey="value" tickFormatter={(value) => humanize(value)} interval={0} angle={chartGroups.length > 8 ? -35 : 0} textAnchor={chartGroups.length > 8 ? 'end' : 'middle'} height={chartGroups.length > 8 ? 65 : 32} tick={{ fill: '#9AB0B2', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <YAxis domain={[0, 1]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: '#8FA7AA', fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" vertical={false} />
+                  <XAxis dataKey="value" tickFormatter={(value) => humanize(value)} interval={0} angle={chartGroups.length > 8 ? -35 : 0} textAnchor={chartGroups.length > 8 ? 'end' : 'middle'} height={chartGroups.length > 8 ? 65 : 32} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <YAxis domain={[0, 1]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
                   <Tooltip
-                    contentStyle={{ background: '#132B30', border: '1px solid #294247', borderRadius: 10 }}
+                    contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }}
                     formatter={(value, _name, item) => [
                       `${percent(Number(value))} · ${formatNumber(Number(item.payload.student_count), 0)} records`,
                       'Observed rate',
                     ]}
                     labelFormatter={(value) => `${factorOptions.find((option) => option.key === selectedFactor)?.label}: ${humanize(value as string | number | null)}`}
                   />
-                  <Bar dataKey="academic_risk_rate" name="Observed rate" fill="#74D3AC" radius={[4, 4, 0, 0]} maxBarSize={55} />
+                  <Bar dataKey="academic_risk_rate" name="Observed rate" fill="var(--color-chart-accent)" radius={[4, 4, 0, 0]} maxBarSize={55} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

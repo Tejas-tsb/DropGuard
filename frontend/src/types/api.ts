@@ -112,6 +112,25 @@ export interface PredictionResponse {
   classification_threshold: number
   classification_rule: string
   target_definition: string
+  explanation: PredictionExplanation
+}
+
+export interface PredictionExplanationFactor {
+  feature: string
+  feature_label: string
+  value: string
+  direction: 'increases' | 'reduces' | 'neutral'
+  contribution: number
+}
+
+export interface PredictionExplanation {
+  available: boolean
+  summary: string | null
+  factors: PredictionExplanationFactor[]
+  baseline_probability: number | null
+  reconstructed_probability: number | null
+  reconstruction_error: number | null
+  disclaimer: string
 }
 
 export interface PerClassMetric {

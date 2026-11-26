@@ -14,9 +14,11 @@ import type {
 } from '../types/api'
 
 const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
-// Production builds must receive VITE_API_BASE_URL from deployment settings.
-// An empty base uses same-origin /api requests, which Vite proxies locally.
-export const API_BASE_URL = (configuredBaseUrl || '').replace(/\/$/, '')
+// Production uses same-origin /api requests. Local development may optionally
+// override the base, while Vite proxies the default same-origin path to FastAPI.
+export const API_BASE_URL = import.meta.env.DEV
+  ? (configuredBaseUrl || '').replace(/\/$/, '')
+  : ''
 
 export class ApiError extends Error {
   status: number

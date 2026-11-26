@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from urllib.parse import urlsplit
-
 from dotenv import load_dotenv
 
 
@@ -25,24 +23,10 @@ CORS_ORIGINS = [
     for origin in (
         CORS_ORIGINS_VALUE
         if CORS_ORIGINS_VALUE is not None
-        else "http://localhost:5173,http://127.0.0.1:5173"
+        else (
+            "" if APP_ENV == "production"
+            else "http://localhost:5173,http://127.0.0.1:5173"
+        )
     ).split(",")
     if origin.strip()
 ]
-
-if APP_ENV == "production":
-    if not CORS_ORIGINS_VALUE or not CORS_ORIGINS:
-        raise RuntimeError("CORS_ORIGINS must be configured for production")
-    if "*" in CORS_ORIGINS:
-        raise RuntimeError("Wildcard CORS is not allowed in production")
-    if any(
-        urlsplit(origin).scheme != "https"
-        or not urlsplit(origin).netloc
-        or urlsplit(origin).path
-        or urlsplit(origin).query
-        or urlsplit(origin).fragment
-        for origin in CORS_ORIGINS
-    ):
-        raise RuntimeError(
-            "Production CORS_ORIGINS must contain exact HTTPS origins without paths"
-        )

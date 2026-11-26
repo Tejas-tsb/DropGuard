@@ -51,6 +51,9 @@ class PageErrorBoundary extends Component<
 export default function App() {
   const [activePage, setActivePage] = useState<PageId>('overview')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [theme, setTheme] = useState<'dark' | 'light'>(() =>
+    document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+  )
   const [lastPrediction, setLastPrediction] = useState<PredictionSession | null>(null)
   const { data: health, error: healthError, loading: healthLoading, reload: retryHealth } = useApiQuery(api.health)
   const page = navigationItems.find((item) => item.id === activePage) ?? navigationItems[0]
@@ -58,6 +61,21 @@ export default function App() {
   const navigate = (nextPage: PageId) => {
     setActivePage(nextPage)
     setMobileNavOpen(false)
+  }
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    document.documentElement.dataset.theme = nextTheme
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute(
+      'content',
+      nextTheme === 'light' ? '#f3f7f6' : '#09171a',
+    )
+    try {
+      window.localStorage.setItem('dropguard-theme', nextTheme)
+    } catch {
+      // The current selection still applies for this session if storage is unavailable.
+    }
+    setTheme(nextTheme)
   }
 
   return (
@@ -115,6 +133,16 @@ export default function App() {
               >
                 <span className={`h-2 w-2 rounded-full ${healthError || (health && health.status !== 'ok') ? 'bg-rose-300' : healthLoading ? 'animate-pulse bg-amber-300' : 'bg-mint'}`} />
                 <Icon name="refresh" className="h-4 w-4 text-muted" />
+              </button>
+              <button
+                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                aria-pressed={theme === 'light'}
+                className="icon-button"
+                onClick={toggleTheme}
+                title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                type="button"
+              >
+                <Icon name={theme === 'dark' ? 'sun' : 'moon'} className="h-4 w-4 text-mint" />
               </button>
             </div>
           </div>

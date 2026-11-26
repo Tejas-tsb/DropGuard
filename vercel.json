@@ -1,6 +1,12 @@
 {
-  "framework": "vite",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
   "installCommand": "npm install",
   "buildCommand": "npm run build",
-  "outputDirectory": "frontend/dist"
+  "functions": {
+    "index.py": {
+      "includeFiles": "{backend/models/**,backend/data/**}",
+      "maxDuration": 60
+    }
+  }
 }

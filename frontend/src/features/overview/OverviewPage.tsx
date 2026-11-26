@@ -20,7 +20,7 @@ import { api } from '../../services/api'
 import { formatNumber, humanize } from '../../lib/format'
 import type { RiskClass } from '../../types/api'
 
-const riskColors: Record<RiskClass, string> = { 0: '#627D82', 1: '#9CE6C8' }
+const riskColors: Record<RiskClass, string> = { 0: '#627D82', 1: 'var(--color-chart-accent)' }
 
 export function OverviewPage() {
   const overview = useApiQuery(api.overview)
@@ -92,7 +92,7 @@ export function OverviewPage() {
                     <Pie data={riskChart} dataKey="count" nameKey="label" innerRadius={59} outerRadius={88} paddingAngle={3} stroke="none">
                       {riskChart.map((entry) => <Cell key={entry.label} fill={entry.color} />)}
                     </Pie>
-                    <Tooltip contentStyle={{ background: '#132B30', border: '1px solid #294247', borderRadius: 10 }} itemStyle={{ color: '#E8F1EF' }} formatter={(value) => [formatNumber(Number(value), 0), 'Students']} />
+                    <Tooltip contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }} itemStyle={{ color: 'var(--color-primary)' }} formatter={(value) => [formatNumber(Number(value), 0), 'Students']} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -121,14 +121,14 @@ export function OverviewPage() {
             <div className="h-[260px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={gradeFrequency} margin={{ top: 10, right: 12, left: -18, bottom: 2 }}>
-                  <CartesianGrid stroke="#263E43" strokeDasharray="3 5" vertical={false} />
-                  <XAxis dataKey="grade" tick={{ fill: '#8FA7AA', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <YAxis tick={{ fill: '#8FA7AA', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <Tooltip contentStyle={{ background: '#132B30', border: '1px solid #294247', borderRadius: 10 }} labelStyle={{ color: '#E8F1EF' }} />
-                  <Legend wrapperStyle={{ color: '#A9BEC0', fontSize: 12 }} />
-                  <Line dataKey="G1" name="G1 · period 1" stroke="#94A3B8" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-                  <Line dataKey="G2" name="G2 · period 2" stroke="#5FC5A0" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
-                  <Line dataKey="G3" name="G3 · final grade" stroke="#D5B879" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                  <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" vertical={false} />
+                  <XAxis dataKey="grade" tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <Tooltip contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }} labelStyle={{ color: 'var(--color-primary)' }} />
+                  <Legend wrapperStyle={{ color: 'var(--color-chart-tick)', fontSize: 12 }} />
+                  <Line dataKey="G1" name="G1 · period 1" stroke="var(--color-chart-neutral)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                  <Line dataKey="G2" name="G2 · period 2" stroke="var(--color-chart-accent)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
+                  <Line dataKey="G3" name="G3 · final grade" stroke="var(--color-chart-warm)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

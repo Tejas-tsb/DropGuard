@@ -90,11 +90,11 @@ export function ExplainabilityPage() {
             <div className="h-[480px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={topFeatures} layout="vertical" margin={{ top: 4, right: 28, left: 14, bottom: 4 }}>
-                  <CartesianGrid stroke="#263E43" strokeDasharray="3 5" horizontal={false} />
-                  <XAxis type="number" domain={[0, (maximum: number) => Math.max(maximum, 0.08)]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: '#8FA7AA', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <YAxis type="category" dataKey="feature" width={100} tickFormatter={(value) => humanize(String(value))} tick={{ fill: '#B8C8C9', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <Tooltip formatter={(value) => [percent(Number(value), 2), 'Importance']} contentStyle={{ background: '#132B30', border: '1px solid #294247', borderRadius: 10 }} />
-                  <Bar dataKey="importance" fill="#74D3AC" radius={[0, 4, 4, 0]} maxBarSize={24} />
+                  <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" horizontal={false} />
+                  <XAxis type="number" domain={[0, (maximum: number) => Math.max(maximum, 0.08)]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <YAxis type="category" dataKey="feature" width={100} tickFormatter={(value) => humanize(String(value))} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <Tooltip formatter={(value) => [percent(Number(value), 2), 'Importance']} contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }} />
+                  <Bar dataKey="importance" fill="var(--color-chart-accent)" radius={[0, 4, 4, 0]} maxBarSize={24} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

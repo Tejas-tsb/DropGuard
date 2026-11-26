@@ -12,6 +12,8 @@ export type IconName =
   | 'arrow'
   | 'refresh'
   | 'shuffle'
+  | 'sun'
+  | 'moon'
   | 'shield'
   | 'users'
   | 'trend'
@@ -33,6 +35,8 @@ const paths: Record<IconName, ReactNode> = {
   arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
   refresh: <><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.5 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.5-3" /></>,
   shuffle: <><path d="m16 3 5 0 0 5M21 3l-7 7" /><path d="m16 16 5 5 0-5M21 21l-7-7" /><path d="M4 7h2.5c1.4 0 2.6.7 3.6 2l3.8 6c1 1.5 2.2 2 3.6 2H21M4 17h2.5c1.4 0 2.6-.7 3.6-2l.7-1" /></>,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></>,
+  moon: <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" />,
   shield: <><path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z" /><path d="m9 12 2 2 4-4" /></>,
   users: <><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20" /><circle cx="9.5" cy="7" r="3.5" /><path d="M17 11a3.5 3.5 0 0 0 0-7M21 20v-1.5a4 4 0 0 0-3-3.87" /></>,
   trend: <><path d="m4 16 5-5 4 3 7-8" /><path d="M14 6h6v6" /></>,

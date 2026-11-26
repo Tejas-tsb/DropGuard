@@ -8,6 +8,7 @@ The supplied model, dataset, metadata, and evaluation artifacts are preserved. T
 
 ```text
 DropGuard/
+├── .python-version           # Vercel Python runtime pin
 ├── backend/
 │   ├── app/
 │   │   ├── api/routes/       # Health, prediction, analytics, and model routers
@@ -17,11 +18,13 @@ DropGuard/
 │   ├── data/                 # Supplied CSVs and metadata
 │   ├── models/               # Supplied fitted Joblib pipeline
 │   ├── tests/
-│   ├── .python-version       # Render runtime compatibility pin
+│   ├── .python-version       # Local Python compatibility pin
 │   ├── requirements.txt
 │   └── requirements-dev.txt
-├── render.yaml               # Render FastAPI web service
-├── vercel.json               # Vercel Vite build/output settings
+├── index.py                  # Vercel FastAPI entrypoint + SPA frontend
+├── requirements.txt          # Root Vercel Python dependency manifest
+├── pyproject.toml             # Vercel entrypoint/static configuration
+├── vercel.json               # Vercel build and function bundle settings
 ├── frontend/                 # React, TypeScript, Vite, Tailwind, Recharts
 ├── scripts/dev-backend.mjs   # Python venv/dependency bootstrap and Uvicorn
 ├── package.json              # npm workspace and combined dev launcher
@@ -41,39 +44,40 @@ npm run dev
 
 This starts Vite at `http://127.0.0.1:5173` and FastAPI at `http://127.0.0.1:8000` in the same terminal. On the first `npm run dev`, the launcher creates `backend/.venv` and installs `backend/requirements-dev.txt`. It hashes the requirements file and skips pip installation on later starts unless the file changes. If Python 3.12 is missing or either server fails, the launcher prints an error and stops the other process. Press Ctrl+C to shut down both services.
 
-For local development, the frontend sends same-origin `/api` requests and Vite proxies them to `VITE_DEV_API_TARGET` (`http://127.0.0.1:8000` by default). Copy `.env.example` to `.env` to configure local settings. `VITE_API_BASE_URL` is left blank locally and is set to the deployed backend origin for production builds. The API docs are at `http://127.0.0.1:8000/docs`.
+For local development, the frontend sends same-origin `/api` requests and Vite proxies them to `VITE_DEV_API_TARGET` (`http://127.0.0.1:8000` by default). Copy `.env.example` to `.env` to configure local settings. Production builds always call same-origin `/api` paths; `VITE_API_BASE_URL` is only an optional development override. The API docs are at `http://127.0.0.1:8000/docs`.
 
-## Production deployment preparation
+## Vercel-only deployment
 
-The repository is prepared for separate Vercel and Render services. Deployment has not been performed.
+DropGuard is configured to run as one Vercel project and one deployment: Vite builds the React app into `frontend/dist`; the root [`index.py`](index.py) exposes the existing FastAPI app as a Python Function; FastAPI's `app.frontend()` publishes the built SPA through Vercel's static CDN with `index.html` fallback for client-side routes. The API remains on the same hostname at `/api/*`. There is no separate backend host, external API URL, Render or Railway dependency. The backend entrypoint does not change the local two-process development workflow above.
 
-### Vercel frontend
+Vercel resolves Python from the root [`requirements.txt`](requirements.txt), which includes the maintained backend dependency list. The root `.python-version` selects Python 3.12; Scikit-learn remains pinned to 1.6.1 and SHAP to 0.54.1. The [`vercel.json`](vercel.json) function include rule explicitly packages `backend/models/**` and `backend/data/**`; model/data paths are resolved from the repository and are not downloaded at runtime. [`pyproject.toml`](pyproject.toml) registers the function entrypoint and tells Vercel to keep CDN-served frontend files out of the Python bundle.
 
-Import the repository with the **repository root** as the project root. [`vercel.json`](vercel.json) configures the root npm install, `npm run build`, and `frontend/dist` output. Add this Vercel project environment variable for **Production**, **Preview**, and any other environment where the deployed UI should call the API:
+### Create the Vercel project
 
-| Variable | Required value |
-| --- | --- |
-| `VITE_API_BASE_URL` | The Render API origin, for example `https://dropguard-api.onrender.com`, without a trailing slash |
+1. In the Vercel dashboard choose **Add New → Project**, import `Tejas-tsb/DropGuard`, and set **Root Directory** to `./` (the repository root). Do not select `frontend/` as the project root.
+2. Keep the checked-in Vercel settings: Framework Preset **FastAPI**, Install Command `npm install`, Build Command `npm run build`. Leave Output Directory unset so Vercel uses FastAPI's frontend/CDN integration.
+3. Add environment variable `APP_ENV=production` for Production and Preview. Do not set `VITE_API_BASE_URL`; production code always calls `/api` on its own domain. Production omits CORS middleware: the browser uses same-origin requests, and cross-origin browser callers receive no CORS permission. Local development continues to allow the two localhost origins in `.env.example`.
+4. Deploy from the dashboard after reviewing the build configuration. Assign the desired Vercel production domain and test the endpoints below. This repository has not been deployed or pushed by this change.
 
-Vite embeds `VITE_API_BASE_URL` at build time, so rebuild/redeploy the frontend after changing it. Do not put credentials or secrets in `VITE_` variables; they are public in browser bundles.
+Vercel system environment variables and project configuration are documented in [Vercel's project settings](https://vercel.com/docs/projects/environment-variables). Required project variable: `APP_ENV`. `CORS_ORIGINS` is used only for local development; production API access is same-origin. `VITE_API_BASE_URL` is not needed. Never place credentials in `VITE_` variables; they are public browser values.
 
-### Render backend
+### Local Vercel checks
 
-[`render.yaml`](render.yaml) defines a Python web service rooted at `backend/`, installs `requirements.txt`, runs Uvicorn on Render's `$PORT`, and checks `/api/health`. [`backend/.python-version`](backend/.python-version) and the Blueprint pin Python 3.12.11 to match the tested Scikit-learn 1.6.1 environment. The service reads the model and data from the repository's `backend/models/` and `backend/data/` paths; they must remain included in the deployed repository.
+Install the Vercel CLI and use the Vercel local build/dev workflow from the repository root:
 
-Set the following Render environment variables:
+```bash
+npm install
+npx vercel build
+npx vercel dev
+```
 
-| Variable | Value |
-| --- | --- |
-| `APP_ENV` | `production` (set by `render.yaml`) |
-| `CORS_ORIGINS` | The exact deployed Vercel origin(s), comma-separated, such as `https://dropguard.vercel.app`; no path, trailing slash, or wildcard |
-| `PYTHON_VERSION` | `3.12.11` (set by `render.yaml`) |
+`vercel build` creates the deployable output locally; `vercel dev` serves the same-origin static frontend and function routes for smoke checks. These commands are separate from `npm run dev`, which remains the recommended full local development setup.
 
-`CORS_ORIGINS` is marked `sync: false`, so provide it in the Render Blueprint setup/dashboard. Production startup fails if it is unset or contains `*`. Production API errors are logged server-side and return sanitized error messages. The local `backend/.venv` is ignored and is not part of deployment; Render installs the declared dependencies in its own environment. The model is loaded and the dataset is validated at application startup, and the health endpoint reports model readiness.
+### Platform limits and operational notes
 
-### Deployment limitations to address before serving real student records
+Vercel documents a 500 MB uncompressed maximum for standard Python Function bundles; the ML stack includes native scientific-computing dependencies, so check the reported function bundle size on each Vercel build. Large Functions up to 5 GB are currently documented as beta and are not assumed here. The function is configured for 60 seconds; Vercel's duration and memory quotas depend on the account plan. Cold starts can include Python runtime initialization, loading NumPy/Pandas/Scikit-learn/SHAP, and loading the fitted model and dataset. The model and dataset services cache them per warm function instance, but serverless instances can scale independently and cold start again. Vercel Function request and response bodies are limited to 4.5 MB.
 
-The API currently has no user authentication, authorization, or request rate limiting. Exact-origin CORS controls browser access but does not make a public API private. Establish access controls, data-handling policy, monitoring, and appropriate hosting/privacy review before using this with identifiable student records. No hosting secrets belong in the repository.
+The API has no user authentication, authorization, or request rate limiting. CORS is not access control. Before using identifiable student records, establish access controls, data-handling policy, monitoring, and an appropriate privacy review. Production API errors are sanitized; no secrets belong in the repository.
 
 ## API endpoints
 
@@ -97,11 +101,11 @@ Example request:
 
 ```json
 {
-  "school":"GP","sex":"F","age":18,"address":"U","famsize":"GT3","Pstatus":"A",
-  "Medu":4,"Fedu":4,"Mjob":"at_home","Fjob":"teacher","reason":"course","guardian":"mother",
-  "traveltime":2,"studytime":2,"failures":0,"schoolsup":"yes","famsup":"no","paid":"no",
-  "activities":"no","nursery":"yes","higher":"yes","internet":"no","romantic":"no",
-  "famrel":4,"freetime":3,"goout":4,"Dalc":1,"Walc":1,"health":3,"absences":4,"G1":0,"G2":11
+  "school":"GP","sex":"F","age":16,"address":"U","famsize":"GT3","Pstatus":"T",
+  "Medu":3,"Fedu":3,"Mjob":"other","Fjob":"other","reason":"reputation","guardian":"mother",
+  "traveltime":3,"studytime":2,"failures":0,"schoolsup":"yes","famsup":"yes","paid":"no",
+  "activities":"yes","nursery":"yes","higher":"yes","internet":"no","romantic":"no",
+  "famrel":5,"freetime":3,"goout":2,"Dalc":1,"Walc":1,"health":4,"absences":2,"G1":13,"G2":14
 }
 ```
 
@@ -110,15 +114,34 @@ Example response:
 ```json
 {
   "predicted_class":0,
-  "academic_risk_probability":0.1376713174204369,
+  "academic_risk_probability":0.015007266707489449,
   "risk_category":"No elevated academic risk indicated",
   "classification_threshold":0.5,
   "classification_rule":"The fitted Scikit-learn classifier's predict() result (highest class probability); class 0 wins an exact tie.",
-  "target_definition":"1 if G3 < 10, otherwise 0"
+  "target_definition":"1 if G3 < 10, otherwise 0",
+  "explanation": {
+    "available": true,
+    "summary": "Family relationship rating (5) increased the model's academic-risk estimate, while Second-period grade (G2) (14) reduced it.",
+    "factors": [
+      {"feature":"G2","feature_label":"Second-period grade (G2)","value":"14","direction":"reduces","contribution":-0.0339935637492772},
+      {"feature":"G1","feature_label":"First-period grade (G1)","value":"13","direction":"reduces","contribution":-0.018774096249330796},
+      {"feature":"famrel","feature_label":"Family relationship rating","value":"5","direction":"increases","contribution":0.005934990214257141}
+    ],
+    "baseline_probability":0.10704955047045224,
+    "reconstructed_probability":0.014929422061771683,
+    "reconstruction_error":0.00007784464571776624,
+    "disclaimer":"These factors describe how the model arrived at its estimate. They do not establish the causes of a student's academic performance."
+  }
 }
 ```
 
-The threshold is Scikit-learn's default binary `predict()` decision boundary (argmax of class probabilities), not a separately tuned counseling threshold. The class returned by `predict()` determines the risk category.
+The response excerpt above comes from a real supplied-dataset record. The backend pins SHAP `0.54.1`; individual explanations use the class-1 probability from the fitted Random Forest, and SHAP values for one-hot columns are added back together under their original input feature. The baseline plus grouped contributions is checked against the model probability with a `1e-4` tolerance. If SHAP cannot produce a valid explanation, the prediction still succeeds and the response sets `explanation.available` to `false` with an empty factor list; the UI states that an explanation is unavailable.
+
+The threshold is Scikit-learn's default binary `predict()` decision boundary (argmax of class probabilities), not a separately tuned counseling threshold. The class returned by `predict()` determines the risk category. Explanation factors describe the model's estimate and do not establish causes. Neither the prediction nor its probability is an actual dropout likelihood.
+
+### Appearance
+
+The header toggle switches between the existing dark theme and a light theme. The selection is stored in browser `localStorage` (`dropguard-theme`) and restored before the React application paints, including when navigating between dashboard modules.
 
 ### Dataset analytics
 
@@ -148,7 +171,7 @@ The held-out file `backend/data/test_predictions.csv` must contain 130 rows, bot
 
 ## Tests
 
-The pytest suite exercises every endpoint, checks valid and invalid prediction payloads, compares analytics to the CSV, validates the held-out evaluation data, and checks confusion matrices, per-class metrics, and ROC coordinates/AUC against the exported metrics for all five models. Install the development requirements before running it:
+The pytest suite exercises every endpoint, checks valid and invalid prediction payloads, compares analytics to the CSV, validates the held-out evaluation data, and checks confusion matrices, per-class metrics, and ROC coordinates/AUC against the exported metrics for all five models. With SHAP installed, prediction-explanation tests also verify three actual student rows, class-1 probability reconstruction, feature mapping, contribution directions, and explicit failure behavior. Install the development requirements before running it:
 
 ```bash
 cd backend

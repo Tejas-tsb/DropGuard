@@ -86,6 +86,27 @@ class PredictionRequest(BaseModel):
     G2: Annotated[int, Field(strict=True, ge=0, le=20)]
 
 
+class ExplanationFactor(BaseModel):
+    feature: str
+    feature_label: str
+    value: str
+    direction: Literal["increases", "reduces", "neutral"]
+    contribution: float
+
+
+class PredictionExplanation(BaseModel):
+    available: bool
+    summary: str | None
+    factors: list[ExplanationFactor]
+    baseline_probability: float | None = None
+    reconstructed_probability: float | None = None
+    reconstruction_error: float | None = None
+    disclaimer: str = (
+        "These factors describe how the model arrived at its estimate. They do not "
+        "establish the causes of a student's academic performance."
+    )
+
+
 class PredictionResponse(BaseModel):
     predicted_class: Literal[0, 1]
     academic_risk_probability: Annotated[float, Field(ge=0, le=1)]
@@ -93,4 +114,5 @@ class PredictionResponse(BaseModel):
     classification_threshold: float
     classification_rule: str
     target_definition: str
+    explanation: PredictionExplanation
 

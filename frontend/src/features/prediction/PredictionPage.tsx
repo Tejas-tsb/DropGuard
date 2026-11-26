@@ -159,6 +159,48 @@ function PredictionResult({
             <p className="mt-3 text-xs leading-5 text-muted">The class comes from the fitted model’s default prediction rule. This probability is not a counseling threshold or a dropout likelihood.</p>
           </div>
 
+          <section aria-labelledby="prediction-explanation-title" className="mt-5 rounded-lg border border-line bg-panel/50 p-4">
+            <div className="flex items-start gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-mint/10 text-mint">
+                <Icon name="spark" className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-white" id="prediction-explanation-title">Why this prediction?</h3>
+                {result.explanation.available && result.explanation.summary ? (
+                  <p className="mt-1.5 text-sm leading-6 text-muted">{result.explanation.summary}</p>
+                ) : (
+                  <p className="mt-1.5 text-sm leading-6 text-muted" role="status">
+                    A local explanation could not be calculated for this request. The prediction is unchanged, and no reason has been inferred.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {result.explanation.available && result.explanation.factors.length > 0 && (
+              <ul className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Strongest individual factors">
+                {result.explanation.factors.map((factor) => {
+                  const increases = factor.direction === 'increases'
+                  const reduces = factor.direction === 'reduces'
+                  return (
+                    <li className="rounded-lg border border-line/70 bg-surface/60 px-3 py-2.5" key={factor.feature}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-slate-200">{factor.feature_label}</span>
+                        <span className={`text-[10px] font-semibold ${increases ? 'text-amber-200' : reduces ? 'text-mint' : 'text-muted'}`}>
+                          {increases ? 'Increases estimate' : reduces ? 'Reduces estimate' : 'Little change'}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-baseline justify-between gap-2 text-xs text-muted">
+                        <span>Submitted value: <span className="font-medium text-white">{factor.value}</span></span>
+                        <span className="tabular-nums">{factor.contribution > 0 ? '+' : '−'}{(Math.abs(factor.contribution) * 100).toFixed(1)} percentage points</span>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+            <p className="mt-3 border-t border-line/70 pt-3 text-[11px] leading-5 text-muted">{result.explanation.disclaimer}</p>
+          </section>
+
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-muted">Use this as one input to a supportive review, not as a decision about a student.</p>
             <button className="button-secondary" onClick={onOpenCounseling} type="button">

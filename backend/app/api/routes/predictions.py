@@ -5,7 +5,11 @@ import logging
 from fastapi import APIRouter, HTTPException
 
 from app.core.errors import service_error_detail
-from app.schemas.prediction import PredictionRequest, PredictionResponse
+from app.schemas.prediction import (
+    PredictionExplanation,
+    PredictionRequest,
+    PredictionResponse,
+)
 from app.services.model_service import model_service
 
 logger = logging.getLogger(__name__)
@@ -28,6 +32,17 @@ def predict_academic_risk(request: PredictionRequest) -> PredictionResponse:
             ),
         ) from exc
 
+    try:
+        explanation = model_service.explain(request.model_dump())
+    except Exception:
+        # Prediction is still useful if the optional local explanation cannot run.
+        logger.exception("Local prediction explanation is unavailable")
+        explanation = PredictionExplanation(
+            available=False,
+            summary=None,
+            factors=[],
+        )
+
     return PredictionResponse(
         predicted_class=predicted_class,
         academic_risk_probability=risk_probability,
@@ -42,4 +57,5 @@ def predict_academic_risk(request: PredictionRequest) -> PredictionResponse:
             "probability); class 0 wins an exact tie."
         ),
         target_definition=metadata["target_definition"],
+        explanation=explanation,
     )
