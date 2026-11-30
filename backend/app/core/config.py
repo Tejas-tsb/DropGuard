@@ -16,7 +16,11 @@ DATASET_PATH = BACKEND_DIR / "data" / "student_performance.csv"
 
 API_HOST = os.getenv("API_HOST", "127.0.0.1")
 API_PORT = int(os.getenv("API_PORT", "8000"))
-APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+APP_ENV = (
+    (os.getenv("APP_ENV") or "").strip()
+    or (os.getenv("VERCEL_ENV") or "").strip()
+    or "development"
+).lower()
 CORS_ORIGINS_VALUE = os.getenv("CORS_ORIGINS")
 CORS_ORIGINS = [
     origin.strip()
