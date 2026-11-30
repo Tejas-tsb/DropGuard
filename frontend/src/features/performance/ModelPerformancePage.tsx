@@ -13,7 +13,7 @@ import {
 } from 'recharts'
 import { Icon } from '../../components/Icon'
 import { PageIntro } from '../../components/PageIntro'
-import { DataFootnote, EmptyState, ErrorState, LoadingState, Panel, PanelHeading, StatCard } from '../../components/States'
+import { chartTooltipProps, DataFootnote, EmptyState, ErrorState, LoadingState, Panel, PanelHeading, StatCard } from '../../components/States'
 import { formatNumber, percent } from '../../lib/format'
 import { useApiQuery } from '../../hooks/useApiQuery'
 import { api } from '../../services/api'
@@ -136,29 +136,27 @@ export function ModelPerformancePage() {
   return (
     <div className="space-y-6">
       <PageIntro
-        eyebrow="Model performance · 130 records"
-        title="Compare five models"
-        description="Random Forest is used for student predictions."
+        eyebrow="Model Performance · 130 Records"
+        title="Compare Five Models"
         action={<span className="source-chip"><span className="status-dot" /> Prediction model · Random Forest</span>}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Accuracy" value={percent(metrics.data!.test.accuracy)} detail="Random Forest · all records" icon={<Icon name="check" className="h-5 w-5" />} accent />
-        <StatCard label="Precision" value={percent(metrics.data!.test.precision)} detail="Risk predictions that matched" icon={<Icon name="trend" className="h-5 w-5" />} />
-        <StatCard label="Recall" value={percent(metrics.data!.test.recall)} detail="Risk cases identified" icon={<Icon name="trend" className="h-5 w-5" />} />
-        <StatCard label="ROC-AUC" value={percent(metrics.data!.test.roc_auc)} detail="How well scores separate groups" icon={<Icon name="analytics" className="h-5 w-5" />} />
+        <StatCard label="Accuracy" value={percent(metrics.data!.test.accuracy)} icon={<Icon name="check" className="h-5 w-5" />} accent />
+        <StatCard label="Precision" value={percent(metrics.data!.test.precision)} icon={<Icon name="trend" className="h-5 w-5" />} />
+        <StatCard label="Recall" value={percent(metrics.data!.test.recall)} icon={<Icon name="trend" className="h-5 w-5" />} />
+        <StatCard label="ROC-AUC" value={percent(metrics.data!.test.roc_auc)} icon={<Icon name="analytics" className="h-5 w-5" />} />
       </div>
 
       <details className="learn-more rounded-xl border border-line bg-surface/70 px-4 py-3">
-        <summary>What do the scores mean?</summary>
+        <summary>What Do These Scores Mean?</summary>
         <p className="mt-2 text-xs leading-5 text-muted">Accuracy is the share correct. Precision measures how often a risk prediction was right; recall measures how many risk cases were found. F1 balances precision and recall. ROC-AUC measures how well scores separate the two groups.</p>
       </details>
 
       <Panel className="p-5 sm:p-6">
         <PanelHeading
-          eyebrow="Five-model comparison"
-          title={`${selectedMetricLabel} on the held-out test set`}
-          description="Select a score to compare all five models."
+          eyebrow="Five-Model Comparison"
+          title={`${selectedMetricLabel} on the Held-Out Test Set`}
           action={(
             <div aria-label="Select metric" className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-line bg-ink/60 p-1" role="group">
               {metricOptions.map((option) => (
@@ -181,7 +179,7 @@ export function ModelPerformancePage() {
               <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" vertical={false} />
               <XAxis dataKey="model" interval={0} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
               <YAxis domain={[0, 1]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
-              <Tooltip formatter={(value) => [percent(Number(value)), selectedMetricLabel]} contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }} />
+              <Tooltip {...chartTooltipProps} cursor={{ fill: 'rgba(156, 230, 200, 0.08)' }} formatter={(value) => [percent(Number(value)), selectedMetricLabel]} />
               <Bar dataKey={`test.${metric}`} name={selectedMetricLabel} radius={[5, 5, 0, 0]} maxBarSize={58}>
                 {metricData.map((item) => <Cell key={item.model} fill={item.model === 'Random Forest' ? randomForestColor : '#547177'} />)}
               </Bar>
@@ -192,7 +190,7 @@ export function ModelPerformancePage() {
       </Panel>
 
       <Panel className="p-5 sm:p-6">
-        <PanelHeading eyebrow="All scores" title="Test and cross-validation results" />
+        <PanelHeading eyebrow="All Scores" title="Test and Cross-Validation Results" />
         <div className="overflow-x-auto">
           <table className="data-table min-w-[760px]">
             <thead><tr><th>Model</th><th>Test accuracy</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>ROC-AUC</th><th>Cross-val AUC</th></tr></thead>
@@ -216,9 +214,8 @@ export function ModelPerformancePage() {
       <div className="grid gap-4 2xl:grid-cols-2">
         <Panel className="p-5 sm:p-6">
           <PanelHeading
-            eyebrow="Predicted classes"
-            title="Confusion matrix"
-            description="Correct and incorrect predictions for the selected model."
+            eyebrow="Predicted Classes"
+            title="Confusion Matrix"
             action={<ModelSelect models={modelNames} onChange={setSelectedModel} value={selectedModel} />}
           />
           {confusionModels.length === 0 ? (
@@ -229,9 +226,9 @@ export function ModelPerformancePage() {
 
         <Panel className="p-5 sm:p-6">
           <PanelHeading
-            eyebrow="Probability ranking"
-            title="ROC curve"
-            description={selectedRoc ? `${selectedRoc.model} · ROC-AUC ${percent(selectedRoc.auc)}` : 'Compare model scores across thresholds.'}
+            eyebrow="Probability Ranking"
+            title="ROC Curve"
+            description={selectedRoc ? `${selectedRoc.model} · ROC-AUC ${percent(selectedRoc.auc)}` : undefined}
             action={<ModelSelect models={modelNames} onChange={setSelectedModel} value={selectedModel} />}
           />
           {rocModels.length === 0 ? (
@@ -245,7 +242,7 @@ export function ModelPerformancePage() {
                     <XAxis dataKey="fpr" type="number" domain={[0, 1]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
                     <YAxis dataKey="tpr" type="number" domain={[0, 1]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
                     <Tooltip
-                      contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }}
+                      {...chartTooltipProps}
                       formatter={(value, name) => [percent(Number(value)), name === 'tpr' ? 'True positive rate' : 'False positive rate']}
                       labelFormatter={(_label, payload) => payload?.[0]?.payload ? `Threshold ${payload[0].payload.threshold ?? '∞'}` : ''}
                     />
@@ -260,7 +257,7 @@ export function ModelPerformancePage() {
       </div>
 
       <details className="learn-more rounded-xl border border-line bg-surface/70 p-4 sm:p-5">
-        <summary>Class-level scores · {selectedComparison?.model ?? 'Model'}</summary>
+        <summary>Class-Level Scores · {selectedComparison?.model ?? 'Model'}</summary>
         <div className="mt-4 flex justify-end">
           <ModelSelect models={modelNames} onChange={setSelectedModel} value={selectedModel} />
         </div>

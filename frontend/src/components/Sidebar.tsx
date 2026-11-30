@@ -52,10 +52,10 @@ export function Sidebar({
         <div className="rounded-xl border border-line bg-panel/70 p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-mint">
             <Icon name="shield" className="h-4 w-4" />
-            Academic-risk proxy
+            Academic-Risk Proxy
           </div>
           <p className="mt-2 text-xs leading-5 text-muted">
-            A signal based on the supplied model target. It does not measure or predict actual dropout.
+            Based on final grade (G3 &lt; 10), not actual student dropout.
           </p>
         </div>
         <div className="mt-4 flex items-center justify-between px-2 text-[11px] text-muted/70">

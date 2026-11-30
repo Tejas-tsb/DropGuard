@@ -10,6 +10,99 @@ import { allPredictionFields, predictionFieldGroups, type PredictionField, type 
 
 type FormValues = Partial<Record<PredictionFieldName, string>>
 
+const legendGroups = [
+  {
+    title: 'Education and Study',
+    items: [
+      {
+        label: 'Mother’s & Father’s Education (0–4)',
+        scale: '0 = none · 1 = primary (4th grade) · 2 = 5th–9th grade · 3 = secondary · 4 = higher education',
+        note: 'Higher value = higher education level',
+      },
+      {
+        label: 'Study Time (1–4)',
+        scale: '1 = <2 hrs · 2 = 2–5 hrs · 3 = 5–10 hrs · 4 = >10 hrs per week',
+        note: 'Higher value = more weekly study time',
+      },
+    ],
+  },
+  {
+    title: 'Daily Life and Social Behaviour',
+    items: [
+      {
+        label: 'Going Out (1–5)',
+        scale: '1 = very low · 3 = moderate · 5 = very high',
+        note: 'Higher value = goes out more often',
+      },
+      {
+        label: 'Free Time After School (1–5)',
+        scale: '1 = very low · 3 = moderate · 5 = very high',
+        note: 'Higher value = more free time',
+      },
+      {
+        label: 'Workday Alcohol Consumption (1–5)',
+        scale: '1 = very low · 3 = moderate · 5 = very high',
+        note: 'Higher value = higher reported consumption',
+      },
+      {
+        label: 'Weekend Alcohol Consumption (1–5)',
+        scale: '1 = very low · 3 = moderate · 5 = very high',
+        note: 'Higher value = higher reported consumption',
+      },
+    ],
+  },
+  {
+    title: 'Other Scales',
+    items: [
+      {
+        label: 'Family Relationship Quality (1–5)',
+        scale: '1 = very bad · 3 = neutral · 5 = excellent',
+        note: 'Higher value = stronger family relationship',
+      },
+      {
+        label: 'Current Health Status (1–5)',
+        scale: '1 = very bad · 3 = average · 5 = very good',
+        note: 'Higher value = better health',
+      },
+      {
+        label: 'Travel Time to School (1–4)',
+        scale: '1 = <15 min · 2 = 15–30 min · 3 = 30–60 min · 4 = >1 hour',
+        note: 'Higher value = longer commute',
+      },
+    ],
+  },
+] as const
+
+function InputValuesLegend() {
+  return (
+    <details className="learn-more rounded-xl border border-line bg-surface/85 px-5 py-3.5 sm:px-6">
+      <summary>Understanding Input Values</summary>
+      <p className="mt-2 text-xs leading-5 text-muted">
+        Numeric dropdowns follow the dataset’s original scales. Higher numbers do not always mean “better”—check each scale below.
+      </p>
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
+        {legendGroups.map((group, index) => (
+          <div
+            className={`rounded-lg border border-line bg-panel/50 p-3.5 ${index === 2 ? 'md:col-span-2' : ''}`}
+            key={group.title}
+          >
+            <h3 className="text-xs font-semibold uppercase tracking-[0.1em] text-mint">{group.title}</h3>
+            <div className={`mt-2.5 grid gap-2.5 ${index === 2 ? 'sm:grid-cols-3' : ''}`}>
+              {group.items.map((item) => (
+                <div className="space-y-0.5 text-xs" key={item.label}>
+                  <p className="font-medium text-slate-100">{item.label}</p>
+                  <p className="leading-4 text-muted">{item.scale}</p>
+                  <p className="text-[11px] text-mint/85">{item.note}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </details>
+  )
+}
+
 function toPredictionInput(values: FormValues): PredictionInput {
   const payload: Record<string, string | number> = {}
   for (const field of allPredictionFields) {
@@ -127,13 +220,13 @@ function PredictionResult({
                 <Icon name={isElevated ? 'info' : 'check'} className="h-5 w-5" />
               </span>
               <div>
-                <p className="eyebrow">Model result</p>
+                <p className="eyebrow">Model Result</p>
                 <h2 className="mt-1 text-lg font-semibold text-white">{result.risk_category}</h2>
                 <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{resultSummary(result)}</p>
               </div>
             </div>
             <div className="rounded-lg border border-line bg-panel/70 px-3 py-2 text-right">
-              <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Predicted class</p>
+              <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Predicted Class</p>
               <p className="mt-1 text-lg font-semibold text-white">{result.predicted_class}</p>
             </div>
           </div>
@@ -141,7 +234,7 @@ function PredictionResult({
           <div className="mt-6 rounded-lg border border-line bg-panel/50 p-4">
             <div className="flex items-baseline justify-between gap-3">
               <div>
-                <p className="text-sm font-medium text-slate-200">Probability of academic risk</p>
+                <p className="text-sm font-medium text-slate-200">Probability of Academic Risk</p>
                 <p className="mt-1 text-xs text-muted">Class 1 · {result.target_definition}</p>
               </div>
               <p className="text-2xl font-semibold tabular-nums text-white">{(probability * 100).toFixed(1)}%</p>
@@ -156,7 +249,7 @@ function PredictionResult({
             >
               <div className={`h-full rounded-full ${isElevated ? 'bg-amber-300' : 'bg-mint'}`} style={{ width: `${probability * 100}%` }} />
             </div>
-            <p className="mt-3 text-xs leading-5 text-muted">The class comes from the fitted model’s default prediction rule. This probability is not a counseling threshold or a dropout likelihood.</p>
+            <p className="mt-3 text-xs leading-5 text-muted">This is the model’s class-1 probability, not a counseling threshold or a dropout likelihood. It is an estimate, not a guaranteed outcome.</p>
           </div>
 
           <section aria-labelledby="prediction-explanation-title" className="mt-5 rounded-lg border border-line bg-panel/50 p-4">
@@ -165,7 +258,7 @@ function PredictionResult({
                 <Icon name="spark" className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold text-white" id="prediction-explanation-title">Why this prediction?</h3>
+                <h3 className="text-sm font-semibold text-white" id="prediction-explanation-title">Why This Prediction?</h3>
                 {result.explanation.available && result.explanation.summary ? (
                   <p className="mt-1.5 text-sm leading-6 text-muted">{result.explanation.summary}</p>
                 ) : (
@@ -211,7 +304,7 @@ function PredictionResult({
       </Panel>
 
       <Panel className="p-5 sm:p-6">
-        <PanelHeading eyebrow="Conversation starters" title="Practical next steps" description="General educational suggestions based on the submitted academic indicators. They are not medical or psychological diagnoses." />
+        <PanelHeading eyebrow="Conversation Starters" title="Practical Next Steps" />
         <div className="grid gap-3 md:grid-cols-2">
           {suggestions.map((item, index) => (
             <div className="flex gap-3 rounded-lg border border-line bg-panel/50 p-4" key={item.title}>
@@ -306,9 +399,9 @@ export function PredictionPage({
   return (
     <div className="space-y-6">
       <PageIntro
-        eyebrow="Fitted Random Forest · 32 required inputs"
-        title="Review an academic-risk signal"
-        description="Enter the recorded student indicators below. The API validates every field and returns the existing fitted model’s result."
+        eyebrow="Fitted Random Forest · 32 Required Inputs"
+        title="Review an Academic-Risk Signal"
+        description="Enter 32 student indicators to estimate academic risk."
       />
 
       {demoNotice && (
@@ -323,9 +416,10 @@ export function PredictionPage({
 
       <div className="grid items-start gap-5 2xl:grid-cols-[minmax(0,1.45fr)_minmax(360px,0.9fr)]">
         <form className="space-y-4" onSubmit={submit}>
+          <InputValuesLegend />
           {predictionFieldGroups.map((group) => (
             <Panel className="p-5 sm:p-6" key={group.title}>
-              <PanelHeading title={group.title} description={group.description} />
+              <PanelHeading title={group.title} />
               <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
                 {group.fields.map((field) => (
                   <InputField
@@ -344,7 +438,7 @@ export function PredictionPage({
             </div>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-panel/50 p-4">
-            <p className="max-w-xl text-xs leading-5 text-muted">All 32 supplied model inputs are required. G3 and the academic-risk label are excluded because they define the target.</p>
+            <p className="max-w-xl text-xs leading-5 text-muted">All 32 inputs are required. Final grade (G3) is excluded because it defines the outcome.</p>
             <div className="flex gap-2">
               <button className="button-secondary" onClick={reset} type="button">Reset form</button>
               <button className="button-primary" disabled={submitting} type="submit">
@@ -359,13 +453,13 @@ export function PredictionPage({
             <PredictionResult input={submittedInput} result={result} onOpenCounseling={onOpenCounseling} />
           ) : (
             <Panel className="p-5 sm:p-6">
-              <PanelHeading eyebrow="Prediction preview" title="Your result will appear here" description="Complete the required source fields and submit to the existing model endpoint." />
+              <PanelHeading eyebrow="Prediction Preview" title="Your Result Will Appear Here" description="Complete the required fields and submit to view the estimate." />
               <div className="flex min-h-52 flex-col items-center justify-center rounded-lg border border-dashed border-line bg-panel/35 px-5 text-center">
                 <span className="grid h-12 w-12 place-items-center rounded-xl bg-mint/10 text-mint"><Icon name="shield" className="h-6 w-6" /></span>
                 <p className="mt-4 text-sm font-medium text-slate-200">No prediction has been run</p>
-                <p className="mt-2 max-w-sm text-xs leading-5 text-muted">The model returns an academic-risk proxy probability. It does not predict actual dropout.</p>
+                <p className="mt-2 max-w-sm text-xs leading-5 text-muted">Returns an academic-risk estimate, not a dropout prediction.</p>
               </div>
-              <DataFootnote>The result will use the fitted Scikit-learn pipeline and its default class decision rule.</DataFootnote>
+              <DataFootnote>Uses the trained Random Forest model.</DataFootnote>
             </Panel>
           )}
         </div>

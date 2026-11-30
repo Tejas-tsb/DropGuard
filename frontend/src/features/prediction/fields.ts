@@ -18,7 +18,6 @@ export type PredictionField = {
 
 export interface PredictionFieldGroup {
   title: string
-  description: string
   fields: PredictionField[]
 }
 
@@ -28,8 +27,7 @@ const ratingChoices = (min: number, max: number) => Array.from({ length: max - m
 
 export const predictionFieldGroups: PredictionFieldGroup[] = [
   {
-    title: 'Student profile',
-    description: 'Basic school and student characteristics recorded in the source dataset.',
+    title: 'Student Profile',
     fields: [
       { name: 'school', label: 'School', control: 'select', choices: choices('GP', 'MS') },
       { name: 'sex', label: 'Recorded sex', control: 'radio', choices: choices('F', 'M') },
@@ -39,8 +37,7 @@ export const predictionFieldGroups: PredictionFieldGroup[] = [
     ],
   },
   {
-    title: 'Family and learning support',
-    description: 'Education background, school choice and support indicators.',
+    title: 'Family and Learning Support',
     fields: [
       { name: 'Pstatus', label: 'Parents’ cohabitation status', control: 'select', choices: choices('T', 'A'), help: 'T = living together, A = apart in the source labels.' },
       { name: 'Medu', label: 'Mother’s education level', control: 'select', choices: choices(...ratingChoices(0, 4)) },
@@ -60,8 +57,7 @@ export const predictionFieldGroups: PredictionFieldGroup[] = [
     ],
   },
   {
-    title: 'Academic progress',
-    description: 'Prior academic indicators and the first two grading-period marks.',
+    title: 'Academic Progress',
     fields: [
       { name: 'traveltime', label: 'Travel-time category', control: 'select', choices: choices(...ratingChoices(1, 4)) },
       { name: 'studytime', label: 'Study-time category', control: 'select', choices: choices(...ratingChoices(1, 4)), help: 'Enter the source dataset’s 1–4 category.' },
@@ -72,8 +68,7 @@ export const predictionFieldGroups: PredictionFieldGroup[] = [
     ],
   },
   {
-    title: 'Daily life and wellbeing indicators',
-    description: 'Self-reported scales in the source data. These values are not diagnoses.',
+    title: 'Daily Life and Wellbeing Indicators',
     fields: [
       { name: 'famrel', label: 'Family relationship rating', control: 'select', choices: choices(...ratingChoices(1, 5)) },
       { name: 'freetime', label: 'Free-time rating', control: 'select', choices: choices(...ratingChoices(1, 5)) },

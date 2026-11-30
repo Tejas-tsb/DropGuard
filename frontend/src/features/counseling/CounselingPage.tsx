@@ -23,15 +23,14 @@ export function CounselingPage({
   return (
     <div className="space-y-5">
       <PageIntro
-        eyebrow="Counseling center"
-        title="Supportive next steps"
-        description="Simple prompts for a student-led conversation."
+        eyebrow="Counseling Center"
+        title="Supportive Next Steps"
       />
 
       {session ? (
         <Panel className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
           <div>
-            <p className="eyebrow">Recent result</p>
+            <p className="eyebrow">Recent Result</p>
             <h2 className={`mt-1 text-base font-semibold ${isElevated ? 'text-amber-200' : 'text-mint'}`}>{session.result.risk_category}</h2>
           </div>
           <div className="text-right">
@@ -50,8 +49,8 @@ export function CounselingPage({
       <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
         <Panel className="p-4 sm:p-5">
           <PanelHeading
-            eyebrow={session ? 'For this student' : 'Conversation starters'}
-            title={session ? 'Suggested next steps' : 'General suggestions'}
+            eyebrow={session ? 'For This Student' : 'Conversation Starters'}
+            title={session ? 'Suggested Next Steps' : 'General Suggestions'}
           />
           {recommendations.length ? (
             <div className="space-y-2">
@@ -68,11 +67,11 @@ export function CounselingPage({
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg border border-line bg-panel/45 p-4">
-                <h3 className="text-sm font-medium text-white">Study planning</h3>
+                <h3 className="text-sm font-medium text-white">Study Planning</h3>
                 <p className="mt-1 text-xs leading-5 text-muted">Agree on a manageable weekly study routine.</p>
               </div>
               <div className="rounded-lg border border-line bg-panel/45 p-4">
-                <h3 className="text-sm font-medium text-white">Academic check-in</h3>
+                <h3 className="text-sm font-medium text-white">Academic Check-In</h3>
                 <p className="mt-1 text-xs leading-5 text-muted">Ask what needs review and plan a short follow-up.</p>
               </div>
             </div>
@@ -80,7 +79,7 @@ export function CounselingPage({
         </Panel>
 
         <details className="learn-more rounded-xl border border-line bg-surface/85 p-4 sm:p-5">
-          <summary>Conversation guide · 3 short steps</summary>
+          <summary>Conversation Guide · 3 Short Steps</summary>
           <div className="mt-4 space-y-3">
             {conversationSteps.map((step, index) => (
               <div className="flex gap-3" key={step.title}>
@@ -95,7 +94,7 @@ export function CounselingPage({
         </details>
       </div>
 
-      <DataFootnote>Suggestions are prompts, not diagnoses or decisions. The proxy is G3 &lt; 10, not actual dropout; use the student’s perspective and professional judgment.</DataFootnote>
+      <DataFootnote>Conversation prompts only—not diagnoses or decisions. The risk proxy is G3 &lt; 10, not actual dropout; use the student’s perspective and professional judgment.</DataFootnote>
     </div>
   )
 }

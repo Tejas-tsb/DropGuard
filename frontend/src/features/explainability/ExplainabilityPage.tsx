@@ -9,7 +9,7 @@ import {
 } from 'recharts'
 import { Icon } from '../../components/Icon'
 import { PageIntro } from '../../components/PageIntro'
-import { EmptyState, ErrorState, LoadingState, Panel, PanelHeading } from '../../components/States'
+import { chartTooltipProps, EmptyState, ErrorState, LoadingState, Panel, PanelHeading } from '../../components/States'
 import { useApiQuery } from '../../hooks/useApiQuery'
 import { humanize, percent } from '../../lib/format'
 import { api } from '../../services/api'
@@ -62,8 +62,8 @@ export function ExplainabilityPage({ onOpenPrediction }: { onOpenPrediction: () 
     <div className="space-y-6">
       <PageIntro
         eyebrow="Explainability"
-        title="What matters most to the model"
-        description="Global feature rankings for the academic-risk model."
+        title="What Matters Most to the Model"
+        description="Global patterns across student inputs."
         action={<button className="button-secondary" onClick={onOpenPrediction} type="button">Explain one student <Icon name="arrow" className="h-4 w-4" /></button>}
       />
 
@@ -73,7 +73,7 @@ export function ExplainabilityPage({ onOpenPrediction }: { onOpenPrediction: () 
             <div className="flex items-start gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-lg bg-mint/10 text-mint"><Icon name="spark" className="h-5 w-5" /></span>
               <div>
-                <p className="eyebrow">Top feature</p>
+                <p className="eyebrow">Top Feature</p>
                 <h2 className="mt-1 text-lg font-semibold text-white">{humanize(highest.feature)}</h2>
                 <p className="mt-1 max-w-2xl text-sm leading-5 text-muted">{descriptions[highest.feature] ?? 'A student input used by the model.'}</p>
               </div>
@@ -85,7 +85,7 @@ export function ExplainabilityPage({ onOpenPrediction }: { onOpenPrediction: () 
 
       <div className="grid gap-4 xl:grid-cols-[1.35fr_0.9fr]">
         <Panel className="p-5 sm:p-6">
-          <PanelHeading eyebrow="Global ranking" title="Top features" description="Higher bars mean greater influence on the fitted model." />
+          <PanelHeading eyebrow="Global Ranking" title="Top Features" />
           {topFeatures.length ? (
             <div className="h-[350px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -93,7 +93,7 @@ export function ExplainabilityPage({ onOpenPrediction }: { onOpenPrediction: () 
                   <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" horizontal={false} />
                   <XAxis type="number" domain={[0, (maximum: number) => Math.max(maximum, 0.08)]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
                   <YAxis type="category" dataKey="feature" width={100} tickFormatter={(value) => humanize(String(value))} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <Tooltip formatter={(value) => [percent(Number(value), 2), 'Importance']} contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }} />
+                  <Tooltip {...chartTooltipProps} cursor={{ fill: 'rgba(156, 230, 200, 0.08)' }} formatter={(value) => [percent(Number(value), 2), 'Importance']} />
                   <Bar dataKey="importance" fill="var(--color-chart-accent)" radius={[0, 4, 4, 0]} maxBarSize={24} />
                 </BarChart>
               </ResponsiveContainer>
@@ -102,7 +102,7 @@ export function ExplainabilityPage({ onOpenPrediction }: { onOpenPrediction: () 
         </Panel>
 
         <Panel className="p-5 sm:p-6">
-          <PanelHeading eyebrow="In plain language" title="Leading features" />
+          <PanelHeading eyebrow="In Plain Language" title="Leading Features" />
           <div className="space-y-1">
             {topFeatures.slice(0, 5).map((item, index) => (
               <div className="flex gap-3 border-b border-line/70 py-3 last:border-b-0" key={item.feature}>
@@ -119,7 +119,7 @@ export function ExplainabilityPage({ onOpenPrediction }: { onOpenPrediction: () 
           </div>
           {topFeatures.length > 5 && (
             <details className="learn-more mt-3 border-t border-line pt-3">
-              <summary>More feature descriptions</summary>
+              <summary>More Feature Descriptions</summary>
               <div className="mt-2 space-y-3">
                 {topFeatures.slice(5).map((item) => (
                   <div className="flex items-baseline justify-between gap-3 text-xs" key={item.feature}>
@@ -134,8 +134,8 @@ export function ExplainabilityPage({ onOpenPrediction }: { onOpenPrediction: () 
       </div>
 
       <details className="learn-more rounded-xl border border-line bg-surface/70 p-4">
-        <summary>How to read these rankings</summary>
-        <p className="mt-2 text-xs leading-5 text-muted">{data.interpretation} These global rankings describe how the model uses inputs; they do not explain an individual result or show cause. The target is an academic-risk proxy, not actual dropout.</p>
+        <summary>How to Read These Rankings</summary>
+        <p className="mt-2 text-xs leading-5 text-muted">Higher rankings indicate which features the model relies on more when making predictions. These rankings show model patterns, not causes or guaranteed student outcomes.</p>
       </details>
     </div>
   )

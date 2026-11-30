@@ -8,7 +8,7 @@ export function PageIntro({
 }: {
   eyebrow?: string
   title: string
-  description: string
+  description?: string
   action?: ReactNode
 }) {
   return (
@@ -16,7 +16,7 @@ export function PageIntro({
       <div>
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-[28px]">{title}</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">{description}</p>
+        {description && <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">{description}</p>}
       </div>
       {action}
     </div>

@@ -8,7 +8,7 @@ export function Panel({
   children: ReactNode
   className?: string
 }) {
-  return <section className={`panel ${className}`}>{children}</section>
+  return <section className={`panel min-w-0 ${className}`}>{children}</section>
 }
 
 export function PanelHeading({
@@ -43,7 +43,7 @@ export function StatCard({
 }: {
   label: string
   value: string
-  detail: string
+  detail?: string
   icon: ReactNode
   accent?: boolean
 }) {
@@ -53,7 +53,7 @@ export function StatCard({
         <div>
           <p className="text-sm text-muted">{label}</p>
           <p className="mt-3 text-3xl font-semibold tracking-tight text-white">{value}</p>
-          <p className="mt-1 text-xs leading-5 text-muted">{detail}</p>
+          {detail && <p className="mt-1 text-xs leading-5 text-muted">{detail}</p>}
         </div>
         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${accent ? 'bg-mint/10 text-mint' : 'bg-white/[0.04] text-slate-300'}`}>
           {icon}
@@ -102,3 +102,29 @@ export function EmptyState({ title, detail }: { title: string; detail: string })
 export function DataFootnote({ children }: { children: ReactNode }) {
   return <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-muted"><Icon name="info" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint/80" />{children}</p>
 }
+
+export const chartTooltipProps = {
+  contentStyle: {
+    backgroundColor: 'var(--color-tooltip)',
+    border: '1px solid rgb(var(--color-line))',
+    borderRadius: 10,
+    padding: '7px 10px',
+    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.22)',
+  },
+  itemStyle: {
+    color: 'var(--color-primary)',
+    fontSize: '13px',
+    fontWeight: 600,
+  },
+  labelStyle: {
+    color: 'var(--color-primary)',
+    fontSize: '12px',
+    fontWeight: 600,
+    marginBottom: '3px',
+  },
+  wrapperStyle: {
+    zIndex: 50,
+    outline: 'none',
+  },
+  allowEscapeViewBox: { x: true, y: true },
+} as const

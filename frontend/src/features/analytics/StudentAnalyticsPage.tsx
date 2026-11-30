@@ -12,7 +12,7 @@ import {
   YAxis,
 } from 'recharts'
 import { PageIntro } from '../../components/PageIntro'
-import { DataFootnote, ErrorState, LoadingState, Panel, PanelHeading, StatCard } from '../../components/States'
+import { chartTooltipProps, DataFootnote, ErrorState, LoadingState, Panel, PanelHeading, StatCard } from '../../components/States'
 import { useApiQuery } from '../../hooks/useApiQuery'
 import { formatNumber, humanize, percent } from '../../lib/format'
 import { api } from '../../services/api'
@@ -77,21 +77,20 @@ export function StudentAnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageIntro
-        eyebrow="Student analytics"
-        title="Student patterns"
-        description="Observed grades and risk groups from the supplied dataset."
+        eyebrow="Student Analytics"
+        title="Student Patterns"
         action={<span className="source-chip"><Icon name="users" className="h-3.5 w-3.5" /> {formatNumber(overviewData.row_count, 0)} records</span>}
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Academic-risk proxy" value={`${formatNumber(riskPercentage)}%`} detail={`${formatNumber(riskCount, 0)} of ${formatNumber(overviewData.row_count, 0)} records`} icon={<Icon name="shield" className="h-5 w-5" />} accent />
-        <StatCard label="G1 average" value={formatNumber(gradeData.grades.G1.mean)} detail="First-period grade" icon={<Icon name="trend" className="h-5 w-5" />} />
-        <StatCard label="G2 average" value={formatNumber(gradeData.grades.G2.mean)} detail="Second-period grade" icon={<Icon name="trend" className="h-5 w-5" />} />
+        <StatCard label="Academic-Risk Proxy" value={`${formatNumber(riskPercentage)}%`} detail={`${formatNumber(riskCount, 0)} of ${formatNumber(overviewData.row_count, 0)} records`} icon={<Icon name="shield" className="h-5 w-5" />} accent />
+        <StatCard label="G1 Average" value={formatNumber(gradeData.grades.G1.mean)} icon={<Icon name="trend" className="h-5 w-5" />} />
+        <StatCard label="G2 Average" value={formatNumber(gradeData.grades.G2.mean)} icon={<Icon name="trend" className="h-5 w-5" />} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Panel className="p-5 sm:p-6">
-          <PanelHeading eyebrow="Grade frequencies" title="Grade counts by period" description="G1, G2 and G3 in the source data." />
+          <PanelHeading eyebrow="Grade Frequencies" title="Grade Counts by Period" />
           {gradeFrequency.length ? (
             <div className="h-[290px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -99,7 +98,7 @@ export function StudentAnalyticsPage() {
                   <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" vertical={false} />
                   <XAxis dataKey="grade" tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
                   <YAxis tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <Tooltip contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }} labelStyle={{ color: 'var(--color-primary)' }} />
+                  <Tooltip {...chartTooltipProps} />
                   <Legend wrapperStyle={{ color: 'var(--color-chart-tick)', fontSize: 12 }} />
                   <Line dataKey="G1" name="G1" stroke="var(--color-chart-neutral)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
                   <Line dataKey="G2" name="G2" stroke="var(--color-chart-accent)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
@@ -112,7 +111,7 @@ export function StudentAnalyticsPage() {
         </Panel>
 
         <Panel className="p-5 sm:p-6">
-          <PanelHeading eyebrow="Group comparison" title="Average grades by risk group" description="Observed averages for each label." />
+          <PanelHeading eyebrow="Group Comparison" title="Average Grades by Risk Group" />
           {gradeByRisk.length ? (
             <div className="h-[290px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -120,7 +119,7 @@ export function StudentAnalyticsPage() {
                   <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" vertical={false} />
                   <XAxis dataKey="group" tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
                   <YAxis domain={[0, 20]} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <Tooltip contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }} />
+                  <Tooltip {...chartTooltipProps} cursor={{ fill: 'rgba(156, 230, 200, 0.08)' }} />
                   <Legend wrapperStyle={{ color: 'var(--color-chart-tick)', fontSize: 12 }} />
                   <Bar dataKey="G1" fill="var(--color-chart-neutral)" radius={[3, 3, 0, 0]} />
                   <Bar dataKey="G2" fill="var(--color-chart-accent)" radius={[3, 3, 0, 0]} />
@@ -135,9 +134,8 @@ export function StudentAnalyticsPage() {
 
       <Panel className="p-5 sm:p-6">
         <PanelHeading
-          eyebrow="Group rates"
-          title="Academic-risk proxy by group"
-          description="Choose a dimension to compare observed rates."
+          eyebrow="Group Rates"
+          title="Academic-Risk Proxy by Group"
           action={(
             <label className="flex min-w-[210px] items-center gap-2 text-xs text-muted">
               <span>Group by</span>
@@ -156,7 +154,8 @@ export function StudentAnalyticsPage() {
                   <XAxis dataKey="value" tickFormatter={(value) => humanize(value)} interval={0} angle={chartGroups.length > 8 ? -35 : 0} textAnchor={chartGroups.length > 8 ? 'end' : 'middle'} height={chartGroups.length > 8 ? 65 : 32} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
                   <YAxis domain={[0, 1]} tickFormatter={(value) => `${Math.round(Number(value) * 100)}%`} tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
                   <Tooltip
-                    contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }}
+                    {...chartTooltipProps}
+                    cursor={{ fill: 'rgba(156, 230, 200, 0.08)' }}
                     formatter={(value, _name, item) => [
                       `${percent(Number(value))} · n=${formatNumber(Number(item.payload.student_count), 0)}`,
                       'Students',

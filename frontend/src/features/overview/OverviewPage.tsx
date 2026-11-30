@@ -12,8 +12,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Icon } from '../../components/Icon'
-import { DataFootnote, ErrorState, LoadingState, Panel, PanelHeading, StatCard } from '../../components/States'
+import { chartTooltipProps, DataFootnote, ErrorState, LoadingState, Panel, PanelHeading } from '../../components/States'
 import { PageIntro } from '../../components/PageIntro'
 import { useApiQuery } from '../../hooks/useApiQuery'
 import { api } from '../../services/api'
@@ -52,7 +51,6 @@ export function OverviewPage() {
   const overviewData = overview.data!
   const gradeData = grades.data!
   const factorsData = factors.data!
-  const atRisk = overviewData.academic_risk_distribution.find((item) => item.class === 1)
   const riskChart = overviewData.academic_risk_distribution.map((item) => ({
     label: item.class === 1 ? 'Academic-risk proxy' : 'No elevated risk indicated',
     count: item.count,
@@ -69,21 +67,13 @@ export function OverviewPage() {
     <div className="space-y-6">
       <PageIntro
         eyebrow="Overview"
-        title="Academic overview"
-        description={`${formatNumber(overviewData.row_count, 0)} Portuguese student records · live dataset summaries.`}
+        title="Academic Overview"
         action={<span className="source-chip"><span className="status-dot" /> Live dataset · {overviewData.dataset}</span>}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Students" value={formatNumber(overviewData.row_count, 0)} detail="In the supplied dataset" icon={<Icon name="users" className="h-5 w-5" />} />
-        <StatCard label="Academic-risk proxy" value={formatNumber(atRisk?.count ?? 0, 0)} detail={`${formatNumber(atRisk?.percentage ?? 0)}% of records`} icon={<Icon name="shield" className="h-5 w-5" />} accent />
-        <StatCard label="Average G2" value={formatNumber(gradeData.grades.G2.mean)} detail="Second-period grade" icon={<Icon name="trend" className="h-5 w-5" />} />
-        <StatCard label="Input fields" value={formatNumber(overviewData.input_feature_count, 0)} detail={`${formatNumber(overviewData.missing_cell_count, 0)} missing cells`} icon={<Icon name="check" className="h-5 w-5" />} />
-      </div>
-
       <div className="grid gap-4 xl:grid-cols-[0.85fr_1.5fr]">
         <Panel className="p-5 sm:p-6">
-          <PanelHeading eyebrow="Risk distribution" title="Academic-risk proxy" description="Observed final grades in the dataset." />
+          <PanelHeading eyebrow="Risk Distribution" title="Academic-Risk Proxy" />
           {riskChart.length ? (
             <div className="grid items-center gap-4 sm:grid-cols-[1fr_1fr] xl:grid-cols-1 2xl:grid-cols-[1fr_1fr]">
               <div className="h-[220px] min-w-0">
@@ -92,7 +82,7 @@ export function OverviewPage() {
                     <Pie data={riskChart} dataKey="count" nameKey="label" innerRadius={59} outerRadius={88} paddingAngle={3} stroke="none">
                       {riskChart.map((entry) => <Cell key={entry.label} fill={entry.color} />)}
                     </Pie>
-                    <Tooltip contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }} itemStyle={{ color: 'var(--color-primary)' }} formatter={(value) => [formatNumber(Number(value), 0), 'Students']} />
+                    <Tooltip {...chartTooltipProps} formatter={(value) => [formatNumber(Number(value), 0), 'Students']} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -116,7 +106,7 @@ export function OverviewPage() {
         </Panel>
 
         <Panel className="p-5 sm:p-6">
-          <PanelHeading eyebrow="Grade frequencies" title="Grades across periods" description="Counts by grade in G1, G2 and G3." />
+          <PanelHeading eyebrow="Grade Frequencies" title="Grades Across Periods" />
           {gradeFrequency.length ? (
             <div className="h-[260px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -124,7 +114,7 @@ export function OverviewPage() {
                   <CartesianGrid stroke="var(--color-chart-grid)" strokeDasharray="3 5" vertical={false} />
                   <XAxis dataKey="grade" tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
                   <YAxis tick={{ fill: 'var(--color-chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <Tooltip contentStyle={{ background: 'var(--color-tooltip)', border: '1px solid rgb(var(--color-line))', borderRadius: 10 }} labelStyle={{ color: 'var(--color-primary)' }} />
+                  <Tooltip {...chartTooltipProps} />
                   <Legend wrapperStyle={{ color: 'var(--color-chart-tick)', fontSize: 12 }} />
                   <Line dataKey="G1" name="G1 · period 1" stroke="var(--color-chart-neutral)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
                   <Line dataKey="G2" name="G2 · period 2" stroke="var(--color-chart-accent)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
@@ -137,7 +127,7 @@ export function OverviewPage() {
       </div>
 
       <Panel className="p-5 sm:p-6">
-        <PanelHeading eyebrow="At a glance" title="Grade and study-time averages" />
+        <PanelHeading eyebrow="At a Glance" title="Grade and Study-Time Averages" />
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {(['G1', 'G2', 'G3'] as const).map((grade, index) => (
             <div className="rounded-lg border border-line bg-panel/55 p-4" key={grade}>
